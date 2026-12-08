@@ -1,619 +1,1694 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="font-md">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Image Converter Pro</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gifuct-js@2.1.2/dist/gifuct-js.umd.js"></script>
-<style>
-    :root {
-        --bg:#f3f4f6; --surface:#fff; --surface-2:#f9fafb; --border:#e5e7eb;
-        --text:#111827; --text-sub:#6b7280; --accent:#4f46e5; --accent-hover:#4338ca;
-        --success:#16a34a; --danger:#dc2626; --radius:14px;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Converter Pro 2.0</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- External Libraries for ZIP, PDF, TIFF, and GIF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+
+  <style>
+    /* Root font-size scaling for accessibility */
+    html.font-sm { font-size: 14px; }
+    html.font-md { font-size: 16px; }
+    html.font-lg { font-size: 18px; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
-    body.dark-mode {
-        --bg:#0f1117; --surface:#1a1d27; --surface-2:#232734; --border:#2e3342;
-        --text:#e8eaf0; --text-sub:#9aa1b5; --accent:#6366f1; --accent-hover:#818cf8;
-        --success:#22c55e; --danger:#ef4444;
+
+    /* Full-page drag-and-drop overlay */
+    body.page-dragover::after {
+      content: "Drop images anywhere to add them";
+      position: fixed;
+      inset: 12px;
+      background: rgba(79, 70, 229, 0.14);
+      border: 3px dashed #4f46e5;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #4f46e5;
+      z-index: 9999;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
     }
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:24px 16px;-webkit-font-smoothing:antialiased;transition:background-color .3s,color .3s}
-    .app{width:100%;max-width:560px}
-    .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;padding:0 4px}
-    .header-text h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
-    .header-text p{color:var(--text-sub);font-size:13px;margin-top:4px}
-    .theme-toggle{background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:600;padding:8px 14px;border-radius:20px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.05)}
-    .theme-toggle:hover{transform:scale(1.02);border-color:var(--accent)}
-    .drop-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:60px 20px;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;background:var(--surface);transition:all .2s;margin-bottom:20px}
-    .drop-zone:hover{border-color:var(--accent);background:var(--surface-2)}
-    .drop-zone.dragover{border-color:var(--accent);background:rgba(99,102,241,.08);transform:scale(1.01)}
-    .drop-zone .icon{font-size:40px;margin-bottom:12px}
-    .drop-zone .main-text{font-size:15px;font-weight:600}
-    .drop-zone .sub-text{font-size:12px;color:var(--text-sub);margin-top:6px}
-    .drop-zone .browse-btn{display:inline-block;margin-top:16px;padding:9px 20px;background:var(--accent);color:#fff;border-radius:8px;font-size:13px;font-weight:600;transition:background .2s}
-    .drop-zone:hover .browse-btn{background:var(--accent-hover)}
-    body.page-dragover::after{content:"📥 Drop images anywhere!";position:fixed;inset:0;background:rgba(99,102,241,.15);border:4px dashed var(--accent);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--accent);z-index:9999;pointer-events:none;backdrop-filter:blur(2px)}
-    .file-actions{display:none;text-align:right;margin-bottom:8px}
-    .clear-btn{background:none;border:none;color:var(--danger);cursor:pointer;font-size:13px;font-weight:600;padding:4px 8px;border-radius:6px}
-    .clear-btn:hover{background:rgba(220,38,38,.1)}
-    .file-list{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
-    .file-item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;animation:slideIn .2s}
-    @keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
-    .file-item img.thumb{width:44px;height:44px;border-radius:6px;object-fit:cover;background:var(--surface-2);flex-shrink:0}
-    .file-item .info{flex:1;min-width:0}
-    .file-item .name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .file-item .meta{font-size:11px;color:var(--text-sub);margin-top:2px}
-    .savings{color:var(--success);font-weight:600;margin-left:4px}
-    .file-item .remove{background:none;border:none;color:var(--text-sub);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:6px;flex-shrink:0}
-    .file-item .remove:hover{color:var(--danger);background:rgba(239,68,68,.1)}
-    .settings{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:20px}
-    .settings h3{font-size:13px;font-weight:600;color:var(--text-sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px}
-    .setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-    .setting-row:last-child{margin-bottom:0}
-    .setting-row label{font-size:13px;flex-shrink:0}
-    select,input[type=number]{background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 10px;font-size:13px;outline:none}
-    select:focus,input[type=number]:focus{border-color:var(--accent)}
-    input[type=number]{width:80px}
-    .quality-wrap{width:100%}
-    .quality-wrap input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
-    .quality-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text-sub);margin-bottom:4px}
-    .toggle{position:relative;width:44px;height:24px;flex-shrink:0}
-    .toggle input{opacity:0;width:0;height:0}
-    .toggle .slider{position:absolute;cursor:pointer;inset:0;background:var(--surface-2);border:1px solid var(--border);border-radius:24px;transition:.2s}
-    .toggle .slider:before{content:"";position:absolute;height:18px;width:18px;left:2px;top:2px;background:var(--text-sub);border-radius:50%;transition:.2s}
-    .toggle input:checked+.slider{background:var(--accent);border-color:var(--accent)}
-    .toggle input:checked+.slider:before{transform:translateX(20px);background:#fff}
-    .convert-btn{width:100%;padding:14px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;display:none;align-items:center;justify-content:center;gap:8px}
-    .convert-btn:hover:not(:disabled){background:var(--accent-hover);transform:translateY(-1px)}
-    .convert-btn:disabled{opacity:.4;cursor:not-allowed}
-    .cancel-btn{width:100%;padding:10px;background:var(--danger);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;margin-top:8px;display:none}
-    .progress-wrap{margin-top:16px;display:none}
-    .progress-bar{height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden}
-    .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-hover));width:0%;transition:width .3s;border-radius:4px}
-    .progress-text{display:flex;justify-content:space-between;font-size:12px;color:var(--text-sub);margin-top:8px}
-    .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border:1px solid var(--border);color:var(--text);padding:12px 20px;border-radius:10px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.15);transition:transform .3s;z-index:100;max-width:90%;text-align:center}
-    .toast.show{transform:translateX(-50%) translateY(0)}
-    .toast.success{border-color:var(--success);color:var(--success)}
-    .toast.error{border-color:var(--danger);color:var(--danger)}
-    @media(max-width:480px){.setting-row{flex-direction:column;align-items:flex-start}.setting-row label{margin-bottom:4px}select,input[type=number]{width:100%}.header{flex-direction:column;text-align:center;gap:10px}}
-</style>
+    html.dark body.page-dragover::after {
+      background: rgba(99, 102, 241, 0.18);
+      border-color: #818cf8;
+      color: #e0e7ff;
+    }
+
+    /* Checkerboard background for transparent image previews */
+    .checkerboard {
+      background-color: #f3f4f6;
+      background-image:
+        linear-gradient(45deg, #d1d5db 25%, transparent 25%),
+        linear-gradient(-45deg, #d1d5db 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d1d5db 75%),
+        linear-gradient(-45deg, transparent 75%, #d1d5db 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+    html.dark .checkerboard {
+      background-color: #1f2937;
+      background-image:
+        linear-gradient(45deg, #374151 25%, transparent 25%),
+        linear-gradient(-45deg, #374151 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #374151 75%),
+        linear-gradient(-45deg, transparent 75%, #374151 75%);
+    }
+
+    /* Smooth item entrance */
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-item {
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+  </style>
 </head>
-<body>
-<div class="app">
-    <div class="header">
-        <div class="header-text">
-            <h1>🖼️ Image Converter Pro</h1>
-            <p>Every format in, every format out — handles huge files</p>
-        </div>
-        <button class="theme-toggle" id="themeToggle"><span id="themeIcon">🌙</span> <span id="themeText">Dark Mode</span></button>
-    </div>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-brand-500 selection:text-white">
 
-    <div class="settings">
-        <h3>⚙️ Settings</h3>
-        <div class="setting-row">
-            <label>Output format</label>
-            <select id="format">
-                <option value="image/jpeg">JPG</option>
-                <option value="image/png">PNG</option>
-                <option value="image/webp">WEBP</option>
-                <option value="image/avif">AVIF</option>
-                <option value="image/bmp">BMP</option>
-                <option value="image/x-tga">TGA</option>
-                <option value="image/x-icon">ICO</option>
-                <option value="image/gif">GIF</option>
-                <option value="image/tiff">TIFF</option>
-                <option value="application/pdf">PDF</option>
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 21" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">Image Converter Pro 2.0</h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-tight">Fast, private, local image conversion</p>
+        </div>
+      </div>
+
+      <!-- Header Controls -->
+      <div class="flex items-center flex-wrap gap-2">
+        <!-- About Button -->
+        <button id="openAboutBtn" type="button" class="px-3 py-2 text-sm font-medium rounded-xl text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+          About
+        </button>
+
+        <!-- Feedback Button -->
+        <button id="openFeedbackBtn" type="button" class="px-3 py-2 text-sm font-medium rounded-xl text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+          Feedback
+        </button>
+
+        <!-- Font Size Selector -->
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 border border-slate-200/70 dark:border-slate-700/70" role="group" aria-label="Font size">
+          <button type="button" data-font="sm" class="font-btn px-2 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer" title="Small text">A-</button>
+          <button type="button" data-font="md" class="font-btn px-2 py-1 text-sm font-semibold rounded-lg transition-colors cursor-pointer" title="Medium text">A</button>
+          <button type="button" data-font="lg" class="font-btn px-2 py-1 text-base font-semibold rounded-lg transition-colors cursor-pointer" title="Large text">A+</button>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggle" type="button" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer" aria-label="Toggle dark mode" title="Toggle Light/Dark Mode">
+          <span id="themeIcon" class="text-base leading-none block">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: SETTINGS SIDEBAR -->
+      <aside class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
+            <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            Settings
+          </h2>
+          <button id="resetSettingsBtn" type="button" class="text-xs font-medium text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors cursor-pointer">
+            Reset defaults
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Output Format -->
+          <div>
+            <label for="format" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Output Format</label>
+            <select id="format" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="image/jpeg">JPG — Best for photos</option>
+              <option value="image/png">PNG — Lossless & transparent</option>
+              <option value="image/webp">WEBP — Modern & tiny</option>
+              <option value="image/avif">AVIF — Ultra-compressed</option>
+              <option value="image/gif">GIF — Static image export</option>
+              <option value="image/bmp">BMP — Uncompressed bitmap</option>
+              <option value="image/x-tga">TGA — Targa texture</option>
+              <option value="image/x-icon">ICO — App/Website icon (max 256px)</option>
+              <option value="image/tiff">TIFF — Print & archival</option>
+              <option value="application/pdf">PDF — Document</option>
             </select>
-        </div>
-        <div class="setting-row">
-            <label>Mode</label>
-            <select id="mode">
-                <option value="resize">Resize (keep ratio)</option>
-                <option value="pad">Square (white padding)</option>
-                <option value="trim">Auto Trim (Crop Background)</option>
-                <option value="convert">Convert only</option>
+          </div>
+
+          <!-- Resize / Crop Mode -->
+          <div>
+            <label for="mode" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Resize / Crop Mode</label>
+            <select id="mode" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="resize">Resize (keep aspect ratio)</option>
+              <option value="pad">Square (add background padding)</option>
+              <option value="trim">Auto Trim (crop solid edges)</option>
+              <option value="convert">Convert only (keep original size)</option>
             </select>
-        </div>
-        <div class="setting-row" id="sizeRow">
-            <label>Max size (px)</label>
-            <input type="number" id="size" value="800" min="16" max="10000">
-        </div>
-        <div class="setting-row" id="qualityRow">
-            <div class="quality-wrap">
-                <div class="quality-label"><span>Quality</span><span id="qualityValue">100%</span></div>
-                <input type="range" id="quality" min="10" max="100" value="100">
+          </div>
+
+          <!-- Max Size Row -->
+          <div id="sizeRow" class="space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <label for="size" class="text-sm font-medium text-slate-700 dark:text-slate-300">Max Size (px)</label>
+              <input type="number" id="size" value="1200" min="16" max="8192" class="w-28 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-medium text-right focus:outline-none focus:ring-2 focus:ring-brand-500" />
             </div>
+
+            <!-- Allow Upscaling Toggle (only for Resize mode) -->
+            <div id="upscaleRow" class="flex items-center justify-between gap-3">
+              <div>
+                <span class="text-sm font-medium text-slate-700 dark:text-slate-300 block">Allow upscaling</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">Enlarge images smaller than max size</span>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" id="allowUpscale" class="sr-only peer" />
+                <div class="w-11 h-6 bg-slate-200 dark:bg-slate-700 rounded-full peer peer-checked:bg-brand-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Trim Tolerance Row (only for Auto Trim mode) -->
+          <div id="trimRow" class="hidden">
+            <div class="flex justify-between text-sm mb-1.5">
+              <label for="trimTolerance" class="font-medium text-slate-700 dark:text-slate-300">Trim Tolerance</label>
+              <span id="trimToleranceVal" class="font-semibold text-brand-600 dark:text-brand-400">18</span>
+            </div>
+            <input type="range" id="trimTolerance" min="1" max="80" value="18" class="w-full accent-brand-600 cursor-pointer" />
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Higher values trim slightly uneven backgrounds.</p>
+          </div>
+
+          <!-- Quality Slider -->
+          <div id="qualityRow">
+            <div class="flex justify-between text-sm mb-1.5">
+              <label for="quality" class="font-medium text-slate-700 dark:text-slate-300">Quality</label>
+              <span id="qualityValue" class="font-semibold text-brand-600 dark:text-brand-400">90%</span>
+            </div>
+            <input type="range" id="quality" min="10" max="100" value="90" class="w-full accent-brand-600 cursor-pointer" />
+          </div>
+
+          <!-- Background Color Picker (for opaque formats or Pad mode) -->
+          <div id="bgColorRow" class="flex items-center justify-between gap-3 pt-1">
+            <div>
+              <label for="bgColor" class="text-sm font-medium text-slate-700 dark:text-slate-300 block">Background Fill</label>
+              <span class="text-xs text-slate-500 dark:text-slate-400">Used for transparency / padding</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-color="#ffffff" class="bg-swatch w-6 h-6 rounded-full bg-white border border-slate-300 shadow-sm cursor-pointer hover:scale-110 transition-transform" title="White"></button>
+              <button type="button" data-color="#000000" class="bg-swatch w-6 h-6 rounded-full bg-black border border-slate-500 shadow-sm cursor-pointer hover:scale-110 transition-transform" title="Black"></button>
+              <button type="button" data-color="#f3f4f6" class="bg-swatch w-6 h-6 rounded-full bg-slate-200 border border-slate-300 shadow-sm cursor-pointer hover:scale-110 transition-transform" title="Light Gray"></button>
+              <input type="color" id="bgColor" value="#ffffff" class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer bg-transparent p-0.5" title="Custom color" />
+            </div>
+          </div>
+
+          <hr class="border-slate-100 dark:border-slate-800" />
+
+          <!-- Combine into one PDF (only when PDF selected) -->
+          <div id="combinePdfRow" class="hidden flex items-center justify-between gap-3">
+            <div>
+              <span class="text-sm font-medium text-slate-700 dark:text-slate-300 block">Combine into one PDF</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">Merge all images into a multi-page PDF</span>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input type="checkbox" id="combinePdf" checked class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-200 dark:bg-slate-700 rounded-full peer peer-checked:bg-brand-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+
+          <!-- Download as ZIP -->
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <span class="text-sm font-medium text-slate-700 dark:text-slate-300 block">Download as ZIP</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">Bundles 2+ files into one archive</span>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input type="checkbox" id="zip" checked class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-200 dark:bg-slate-700 rounded-full peer peer-checked:bg-brand-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+
+          <!-- Instant Convert -->
+          <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div>
+              <span class="text-sm font-semibold text-brand-600 dark:text-brand-400 block">⚡ Instant Convert</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">Auto-convert & download on drop</span>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input type="checkbox" id="instantConvert" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-200 dark:bg-slate-700 rounded-full peer peer-checked:bg-brand-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
         </div>
-        <div class="setting-row">
-            <label>Download as ZIP</label>
-            <label class="toggle"><input type="checkbox" id="zip" checked><span class="slider"></span></label>
+      </aside>
+
+      <!-- RIGHT COLUMN: DROP ZONE, FILE QUEUE & ACTIONS -->
+      <section class="lg:col-span-7 space-y-5">
+        <!-- Drop Zone -->
+        <div id="dropZone" tabindex="0" role="button" aria-label="Drop images here or click to browse"
+          class="group relative border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500 dark:hover:border-brand-500 bg-white dark:bg-slate-900 hover:bg-brand-50/40 dark:hover:bg-brand-500/5 rounded-2xl p-8 sm:p-10 text-center cursor-pointer transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <div class="w-14 h-14 mx-auto mb-3.5 rounded-2xl bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+          </div>
+          <p class="text-base font-semibold text-slate-800 dark:text-slate-100">Drag & drop images here</p>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Supports JPG, PNG, WEBP, AVIF, GIF, BMP, SVG, TIFF, TGA, ICO
+          </p>
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 group-hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition-colors">
+              Browse Files
+            </span>
+            <span class="text-xs text-slate-400 dark:text-slate-500 font-medium">
+              or press <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-mono">Ctrl+V</kbd> to paste
+            </span>
+          </div>
+          <input type="file" id="fileInput" multiple accept="image/*,.tga,.ico,.bmp,.avif,.tiff,.tif" class="hidden" />
         </div>
-        <div class="setting-row" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
-            <label style="color:var(--accent);font-weight:600">⚡ Instant Convert (Auto-download)</label>
-            <label class="toggle"><input type="checkbox" id="instantConvert" checked><span class="slider"></span></label>
+
+        <!-- File List Header -->
+        <div id="fileHeader" class="hidden flex items-center justify-between px-1">
+          <div class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+            Queue <span id="queueStats" class="font-normal text-slate-500 dark:text-slate-400 ml-1"></span>
+          </div>
+          <button id="clearAllBtn" type="button" class="text-xs sm:text-sm font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 px-2.5 py-1 rounded-lg transition-colors cursor-pointer">
+            Clear All
+          </button>
         </div>
+
+        <!-- File List -->
+        <div id="fileList" class="space-y-2.5"></div>
+
+        <!-- Action Buttons -->
+        <div id="actionBar" class="hidden space-y-2.5">
+          <button id="convertBtn" type="button" disabled
+            class="w-full py-3.5 px-5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-base shadow-md shadow-brand-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer">
+            <span>Convert</span>
+            <span id="convertCount"></span>
+          </button>
+          <button id="cancelBtn" type="button"
+            class="hidden w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition-colors cursor-pointer">
+            Cancel Conversion
+          </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="progressWrap" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <div class="flex justify-between text-xs sm:text-sm font-medium mb-2">
+            <span id="progressStatus" class="text-slate-700 dark:text-slate-300 truncate pr-2">Processing...</span>
+            <span id="progressPercent" class="text-brand-600 dark:text-brand-400 font-bold shrink-0">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressFill" class="h-full bg-gradient-to-r from-brand-600 to-indigo-400 rounded-full transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+      </section>
     </div>
+  </main>
 
-    <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Drop images here">
-        <span class="icon">📥</span>
-        <div class="main-text">Drag & drop images here</div>
-        <div class="sub-text">or</div>
-        <span class="browse-btn">Browse Files</span>
-        <input type="file" id="fileInput" multiple accept="image/*,.tga,.ico,.bmp,.avif,.tiff,.tif" hidden>
+  <!-- ==================== ABOUT MODAL ==================== -->
+  <div id="aboutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h2 id="aboutTitle" class="text-lg font-bold">About Image Converter Pro</h2>
+        <button type="button" data-close-modal="aboutModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" aria-label="Close">✕</button>
+      </div>
+
+      <div class="space-y-4 mt-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        <div>
+          <h3 class="font-bold text-slate-900 dark:text-white mb-1">What is this?</h3>
+          <p>A fast, free tool to change image formats, shrink file sizes, resize photos, trim blank borders, or turn your pictures into a PDF.</p>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">How it works (3 easy steps)</h3>
+          <ol class="list-decimal list-inside space-y-1.5">
+            <li>Choose your output format and size on the left.</li>
+            <li>Drag & drop, browse, or paste (<kbd class="px-1.5 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">Ctrl+V</kbd>) your photos.</li>
+            <li>Click <strong>Convert</strong> (or turn on Instant Convert) and download!</li>
+          </ol>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-800 dark:text-emerald-300">
+          <strong class="block mb-0.5">🔒 Images processed locally</strong>
+          Image pixels are processed in your browser. The page loads libraries and fonts from third-party CDNs, so it is not fully offline. No image upload endpoint is used by this tool.
+        </div>
+
+        <div>
+          <h3 class="font-bold text-slate-900 dark:text-white mb-2">Supported Output Formats</h3>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">JPG</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">PNG</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">WEBP</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">AVIF</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">BMP</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">TGA</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">ICO</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">GIF</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">TIFF</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">PDF</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end">
+        <button type="button" data-close-modal="aboutModal" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold cursor-pointer">
+          Got it!
+        </button>
+      </div>
     </div>
+  </div>
 
-    <div class="file-actions" id="fileActions">
-        <button class="clear-btn" id="clearAllBtn">🗑️ Clear All Files</button>
+  <!-- ==================== FEEDBACK MODAL ==================== -->
+  <div id="feedbackModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h2 id="feedbackTitle" class="text-lg font-bold">Send Feedback</h2>
+        <button type="button" data-close-modal="feedbackModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" aria-label="Close">✕</button>
+      </div>
+
+      <!-- Feedback Form View -->
+      <form id="feedbackForm" class="space-y-4 mt-4">
+        <!-- Star Rating -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">How is your experience?</label>
+          <div class="flex items-center gap-2" id="ratingStars">
+            <button type="button" data-star="1" class="star-btn text-2xl transition-transform hover:scale-110 cursor-pointer opacity-40" aria-label="1 star">⭐</button>
+            <button type="button" data-star="2" class="star-btn text-2xl transition-transform hover:scale-110 cursor-pointer opacity-40" aria-label="2 stars">⭐</button>
+            <button type="button" data-star="3" class="star-btn text-2xl transition-transform hover:scale-110 cursor-pointer opacity-40" aria-label="3 stars">⭐</button>
+            <button type="button" data-star="4" class="star-btn text-2xl transition-transform hover:scale-110 cursor-pointer opacity-40" aria-label="4 stars">⭐</button>
+            <button type="button" data-star="5" class="star-btn text-2xl transition-transform hover:scale-110 cursor-pointer opacity-100" aria-label="5 stars">⭐</button>
+          </div>
+        </div>
+
+        <!-- Category Pills -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Topic</label>
+          <div class="flex flex-wrap gap-2" id="feedbackCategories">
+            <button type="button" data-cat="Feature Idea" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-brand-600 bg-brand-600 text-white cursor-pointer">Feature Idea</button>
+            <button type="button" data-cat="Bug Report" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer">Bug Report</button>
+            <button type="button" data-cat="UI / Design" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer">UI / Design</button>
+            <button type="button" data-cat="General" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer">General</button>
+          </div>
+        </div>
+
+        <!-- Message -->
+        <div>
+          <label for="feedbackMessage" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Your Message <span class="text-rose-500">*</span></label>
+          <textarea id="feedbackMessage" rows="4" required placeholder="Tell us what you love or what we can improve..."
+            class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+        </div>
+
+        <!-- Optional Contact -->
+        <div>
+          <label for="feedbackContact" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Name or Email (optional)</label>
+          <input type="text" id="feedbackContact" placeholder="you@example.com"
+            class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="feedbackModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold cursor-pointer">Submit Feedback</button>
+        </div>
+      </form>
+
+      <!-- Thank You View -->
+      <div id="feedbackThanks" class="hidden text-center py-4 space-y-4">
+        <div class="text-4xl">🎉</div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Thank you for your feedback!</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Because this app runs 100% locally in your browser, your note has been saved locally. You can also copy it or send it via your email app:
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 justify-center pt-1">
+          <button id="copyFeedbackBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold cursor-pointer">
+            📋 Copy Feedback Text
+          </button>
+          <a id="emailFeedbackLink" href="#" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold inline-flex items-center justify-center">
+            ✉️ Send via Email App
+          </a>
+        </div>
+        <button id="newFeedbackBtn" type="button" class="text-xs font-medium text-slate-400 hover:text-brand-500 cursor-pointer">
+          Write another note
+        </button>
+      </div>
     </div>
+  </div>
 
-    <div class="file-list" id="fileList"></div>
-
-    <button class="convert-btn" id="convertBtn" disabled>🚀 Convert <span id="convertCount"></span></button>
-    <button class="cancel-btn" id="cancelBtn">✋ Cancel</button>
-
-    <div class="progress-wrap" id="progressWrap">
-        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-        <div class="progress-text"><span id="progressStatus">Processing...</span><span id="progressPercent">0%</span></div>
+  <!-- ==================== BEFORE / AFTER PREVIEW MODAL ==================== -->
+  <div id="previewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
+        <h2 id="previewTitle" class="text-base font-bold truncate pr-4">Image Preview</h2>
+        <button type="button" data-close-modal="previewModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" aria-label="Close">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <span>ORIGINAL</span>
+            <span id="previewOrigMeta"></span>
+          </div>
+          <div class="checkerboard rounded-xl border border-slate-200 dark:border-slate-700 h-64 sm:h-80 flex items-center justify-center overflow-hidden p-2">
+            <img id="previewOrigImg" src="" alt="Original" class="max-w-full max-h-full object-contain" />
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-brand-600 dark:text-brand-400">
+            <span>CONVERTED</span>
+            <span id="previewNewMeta"></span>
+          </div>
+          <div class="checkerboard rounded-xl border border-slate-200 dark:border-slate-700 h-64 sm:h-80 flex items-center justify-center overflow-hidden p-2">
+            <img id="previewNewImg" src="" alt="Converted" class="max-w-full max-h-full object-contain" />
+            <div id="previewPdfFallback" class="hidden text-center text-sm text-slate-500 dark:text-slate-400 p-4">
+              <div class="text-3xl mb-2">📄</div>
+              PDF ready for download
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2">
+        <button type="button" data-close-modal="previewModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Close</button>
+        <button id="previewDownloadBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold cursor-pointer">Download File</button>
+      </div>
     </div>
-</div>
-<div class="toast" id="toast"></div>
+  </div>
 
-<script>
-// ============ THEME ============
-const body = document.body;
-const themeToggle = document.getElementById('themeToggle');
-const themeIcon = document.getElementById('themeIcon');
-const themeText = document.getElementById('themeText');
-if (localStorage.getItem('theme') === 'dark') {
-    body.classList.add('dark-mode'); themeIcon.textContent='☀️'; themeText.textContent='Light Mode';
-}
-themeToggle.addEventListener('click', () => {
-    body.classList.toggle('dark-mode');
-    const d = body.classList.contains('dark-mode');
-    themeIcon.textContent = d ? '☀️' : '🌙';
-    themeText.textContent = d ? 'Light Mode' : 'Dark Mode';
-    localStorage.setItem('theme', d ? 'dark' : 'light');
-});
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 pointer-events-none z-50 px-4 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-xl transition-all duration-300 max-w-[90vw] text-center"></div>
 
-// ============ DOM REFS ============
-const dropZone=document.getElementById('dropZone'), fileInput=document.getElementById('fileInput');
-const fileList=document.getElementById('fileList'), fileActions=document.getElementById('fileActions');
-const clearAllBtn=document.getElementById('clearAllBtn'), convertBtn=document.getElementById('convertBtn');
-const cancelBtn=document.getElementById('cancelBtn'), convertCount=document.getElementById('convertCount');
-const progressWrap=document.getElementById('progressWrap'), progressFill=document.getElementById('progressFill');
-const progressStatus=document.getElementById('progressStatus'), progressPercent=document.getElementById('progressPercent');
-const toast=document.getElementById('toast');
-const formatSelect=document.getElementById('format'), modeSelect=document.getElementById('mode');
-const sizeInput=document.getElementById('size'), sizeRow=document.getElementById('sizeRow');
-const qualityInput=document.getElementById('quality'), qualityValue=document.getElementById('qualityValue');
-const qualityRow=document.getElementById('qualityRow'), zipCheck=document.getElementById('zip');
-const instantConvertCheck=document.getElementById('instantConvert');
+  <script>
+    // =========================================================================
+    // 1. THEME & FONT SIZE PERSISTENCE
+    // =========================================================================
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
 
-// ============ STATE ============
-let files = [];
-let idCounter = 0;
-let cancelRequested = false;
-let toastTimer;
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      htmlEl.classList.toggle('dark', isDark);
+      themeIcon.textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem('icp_theme', theme);
+    }
+    const savedTheme = localStorage.getItem('icp_theme') ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    applyTheme(savedTheme);
 
-function showToast(msg, type='') {
-    toast.textContent = msg; toast.className = 'toast show ' + type;
-    clearTimeout(toastTimer); toastTimer = setTimeout(()=>toast.classList.remove('show'), 3000);
-}
-function formatBytes(b){ if(b===0)return'0 B'; const k=1024,s=['B','KB','MB','GB']; const i=Math.floor(Math.log(b)/Math.log(k)); return (b/Math.pow(k,i)).toFixed(1)+' '+s[i]; }
-function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
-
-// ============ SETTINGS UI ============
-qualityInput.addEventListener('input', ()=> qualityValue.textContent = qualityInput.value + '%');
-modeSelect.addEventListener('change', ()=> sizeRow.style.display = (modeSelect.value==='convert'||modeSelect.value==='trim') ? 'none':'flex');
-formatSelect.addEventListener('change', ()=>{
-    const noQ = ['image/png','image/bmp','image/x-tga','image/x-icon','image/gif','image/tiff','application/pdf'];
-    qualityRow.style.display = noQ.includes(formatSelect.value) ? 'none':'flex';
-});
-
-// ============ FILE INPUT ============
-dropZone.addEventListener('click', ()=>fileInput.click());
-dropZone.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput.click();} });
-['dragover','drop'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
-document.addEventListener('dragenter', e=>{e.preventDefault();body.classList.add('page-dragover');});
-document.addEventListener('dragleave', e=>{ if(e.relatedTarget===null) body.classList.remove('page-dragover'); });
-document.addEventListener('drop', e=>{ e.preventDefault(); body.classList.remove('page-dragover'); if(e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
-fileInput.addEventListener('change', e=>{ addFiles(e.target.files); e.target.value=''; });
-
-const IMAGE_TYPES = /^image\//;
-const EXT_TYPES = /\.(tga|ico|bmp|avif|svg|heic|heif|tiff|tif)$/i;
-
-function addFiles(list) {
-    const arr = Array.from(list);
-    const valid = arr.filter(f => IMAGE_TYPES.test(f.type) || EXT_TYPES.test(f.name));
-    const invalid = arr.filter(f => !IMAGE_TYPES.test(f.type) && !EXT_TYPES.test(f.name));
-    if (invalid.length) showToast(`⚠️ ${invalid.length} file(s) skipped (not images)`, 'error');
-    if (!valid.length) return;
-
-    valid.forEach(file => {
-        const id = 'f' + (idCounter++);
-        const thumbUrl = URL.createObjectURL(file);
-        files.push({ file, id, thumbUrl });
-        renderFileItem(file, id, thumbUrl);
+    themeToggle.addEventListener('click', () => {
+      applyTheme(htmlEl.classList.contains('dark') ? 'light' : 'dark');
     });
 
-    fileActions.style.display = 'block';
-    convertBtn.style.display = 'flex';
-    updateConvertButton();
-
-    const huge = valid.filter(f => f.size > 100 * 1024 * 1024);
-    if (huge.length) showToast(`⚠️ ${huge.length} file(s) >100MB — will downscale during decode to avoid crashes`, 'error');
-
-    if (instantConvertCheck.checked) {
-        setTimeout(()=>{ if(!convertBtn.disabled) convertBtn.click(); }, 100);
+    const fontBtns = document.querySelectorAll('.font-btn');
+    function applyFontSize(size) {
+      htmlEl.classList.remove('font-sm', 'font-md', 'font-lg');
+      htmlEl.classList.add('font-' + size);
+      localStorage.setItem('icp_font', size);
+      fontBtns.forEach(btn => {
+        const active = btn.dataset.font === size;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('dark:bg-slate-700', active);
+        btn.classList.toggle('text-brand-600', active);
+        btn.classList.toggle('dark:text-brand-400', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
     }
-}
+    applyFontSize(localStorage.getItem('icp_font') || 'md');
+    fontBtns.forEach(btn => btn.addEventListener('click', () => applyFontSize(btn.dataset.font)));
 
-function renderFileItem(file, id, thumbUrl) {
-    const item = document.createElement('div');
-    item.className = 'file-item'; item.dataset.id = id;
-    item.innerHTML = `
-        <img class="thumb" src="${thumbUrl}" alt="">
-        <div class="info">
-            <div class="name">${escapeHtml(file.name)}</div>
-            <div class="meta" id="meta-${id}">${formatBytes(file.size)}</div>
-        </div>
-        <button class="remove" aria-label="Remove">×</button>`;
-    item.querySelector('.remove').addEventListener('click', ()=>removeFile(id));
-    fileList.appendChild(item);
-}
+    // =========================================================================
+    // 2. MODALS (ABOUT, FEEDBACK, PREVIEW)
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+    document.getElementById('openAboutBtn').addEventListener('click', () => openModal('aboutModal'));
+    document.getElementById('openFeedbackBtn').addEventListener('click', () => openModal('feedbackModal'));
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+    ['aboutModal', 'feedbackModal', 'previewModal'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('click', (e) => { if (e.target === el) closeModal(id); });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['aboutModal', 'feedbackModal', 'previewModal'].forEach(closeModal);
+      }
+    });
 
-function removeFile(id) {
-    const i = files.findIndex(f=>f.id===id);
-    if (i>-1){ URL.revokeObjectURL(files[i].thumbUrl); files.splice(i,1); }
-    const el = fileList.querySelector(`[data-id="${id}"]`); if(el) el.remove();
-    if (!files.length) resetUI();
-    updateConvertButton();
-}
-clearAllBtn.addEventListener('click', ()=>{
-    files.forEach(f=>URL.revokeObjectURL(f.thumbUrl));
-    files=[]; fileList.innerHTML=''; resetUI();
-});
-function resetUI(){ convertBtn.style.display='none'; fileActions.style.display='none'; }
-function updateConvertButton(){ convertCount.textContent = files.length ? `(${files.length})` : ''; convertBtn.disabled = files.length===0; }
+    // Feedback Form Logic
+    let selectedRating = 5;
+    let selectedCategory = 'Feature Idea';
+    let lastFeedbackText = '';
 
-// ============ WEB WORKER (inline) ============
-const workerCode = `
-// ---- Manual encoders ----
-function encodeBMP(imgData){
-    const {width,height,data}=imgData;
-    const rowSize=Math.floor((24*width+31)/32)*4;
-    const fileSize=54+rowSize*height;
-    const buf=new ArrayBuffer(fileSize); const v=new DataView(buf);
-    v.setUint8(0,0x42); v.setUint8(1,0x4D);
-    v.setUint32(2,fileSize,true); v.setUint32(10,54,true); v.setUint32(14,40,true);
-    v.setInt32(18,width,true); v.setInt32(22,height,true);
-    v.setUint16(26,1,true); v.setUint16(28,24,true); v.setUint32(34,rowSize*height,true);
-    for(let y=0;y<height;y++){ const sy=height-1-y;
-        for(let x=0;x<width;x++){ const si=(sy*width+x)*4, di=54+y*rowSize+x*3;
-            v.setUint8(di,data[si+2]); v.setUint8(di+1,data[si+1]); v.setUint8(di+2,data[si]); } }
-    return new Blob([buf],{type:'image/bmp'});
-}
-function encodeTGA(imgData){
-    const {width,height,data}=imgData;
-    const buf=new ArrayBuffer(18+width*height*4); const v=new DataView(buf);
-    v.setUint8(2,2); v.setUint16(12,width,true); v.setUint16(14,height,true);
-    v.setUint8(16,32); v.setUint8(17,0x28);
-    let o=18;
-    for(let i=0;i<width*height;i++){ const si=i*4;
-        v.setUint8(o++,data[si+2]); v.setUint8(o++,data[si+1]); v.setUint8(o++,data[si]); v.setUint8(o++,data[si+3]); }
-    return new Blob([buf],{type:'image/x-tga'});
-}
-function encodeICO(pngBlob,width,height){
-    const hdr=new ArrayBuffer(22); const v=new DataView(hdr);
-    v.setUint16(0,0,true); v.setUint16(2,1,true); v.setUint16(4,1,true);
-    v.setUint8(6,width>=256?0:width); v.setUint8(7,height>=256?0:height);
-    v.setUint8(8,0); v.setUint8(9,0); v.setUint16(10,1,true); v.setUint16(12,32,true);
-    v.setUint32(14,pngBlob.size,true); v.setUint32(18,22,true);
-    return new Blob([hdr,pngBlob],{type:'image/x-icon'});
-}
-function autoTrim(canvas){
-    const ctx=canvas.getContext('2d'); const w=canvas.width,h=canvas.height;
-    const d=ctx.getImageData(0,0,w,h).data;
-    let minX=w,minY=h,maxX=0,maxY=0,has=false;
-    const bgR=d[0],bgG=d[1],bgB=d[2],bgA=d[3],tol=18;
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){ const i=(y*w+x)*4;
-        const diff=Math.max(Math.abs(d[i]-bgR),Math.abs(d[i+1]-bgG),Math.abs(d[i+2]-bgB),Math.abs(d[i+3]-bgA));
-        if(diff>tol){ if(x<minX)minX=x; if(x>maxX)maxX=x; if(y<minY)minY=y; if(y>maxY)maxY=y; has=true; } }
-    if(has&&maxX>=minX&&maxY>=minY){ const cw=maxX-minX+1,ch=maxY-minY+1;
-        if(cw===w&&ch===h)return canvas;
-        const nc=document.createElement('canvas'); nc.width=cw; nc.height=ch;
-        nc.getContext('2d').drawImage(canvas,minX,minY,cw,ch,0,0,cw,ch); return nc; }
-    return canvas;
-}
+    const starBtns = document.querySelectorAll('.star-btn');
+    function renderStars(val) {
+      selectedRating = val;
+      starBtns.forEach(btn => {
+        const s = parseInt(btn.dataset.star, 10);
+        btn.classList.toggle('opacity-100', s <= val);
+        btn.classList.toggle('opacity-40', s > val);
+      });
+    }
+    renderStars(5);
+    starBtns.forEach(btn => btn.addEventListener('click', () => renderStars(parseInt(btn.dataset.star, 10))));
 
-async function processImage(file, mode, format, targetSize, quality){
-    let bitmap;
-    try {
-        const opts = { imageOrientation:'from-image' };
-        if (mode==='resize' || mode==='pad') {
-            opts.resizeWidth = targetSize; opts.resizeHeight = targetSize; opts.resizeQuality='high';
-        } else if (mode==='convert') {
-            opts.resizeWidth = 4096; opts.resizeHeight = 4096; opts.resizeQuality='high';
-        }
-        bitmap = await createImageBitmap(file, opts);
-    } catch(e) {
-        bitmap = await new Promise((res,rej)=>{
-            const img=new Image();
-            img.onload=()=>res(img); img.onerror=rej;
-            const u=URL.createObjectURL(file); img.src=u;
-            img.onload=()=>{ URL.revokeObjectURL(u); res(img); };
+    const catBtns = document.querySelectorAll('.cat-btn');
+    catBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedCategory = btn.dataset.cat;
+        catBtns.forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-brand-600 bg-brand-600 text-white cursor-pointer'
+            : 'cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer';
         });
-    }
-
-    let canvas = document.createElement('canvas');
-    let ctx = canvas.getContext('2d');
-    canvas.width = bitmap.width; canvas.height = bitmap.height;
-    ctx.drawImage(bitmap, 0, 0);
-
-    if (mode==='trim') { canvas = autoTrim(canvas); ctx = canvas.getContext('2d'); }
-
-    if (mode==='pad') {
-        const nc=document.createElement('canvas'); nc.width=targetSize; nc.height=targetSize;
-        const nctx=nc.getContext('2d'); nctx.fillStyle='#FFFFFF'; nctx.fillRect(0,0,targetSize,targetSize);
-        const scale=Math.min(1, targetSize/canvas.width, targetSize/canvas.height);
-        const w=canvas.width*scale, h=canvas.height*scale;
-        nctx.drawImage(canvas,(targetSize-w)/2,(targetSize-h)/2,w,h);
-        canvas=nc;
-    } else if (mode==='resize') {
-        let w=canvas.width,h=canvas.height;
-        if(w>h){ h=Math.round(h*(targetSize/w)); w=targetSize; }
-        else { w=Math.round(w*(targetSize/h)); h=targetSize; }
-        const nc=document.createElement('canvas'); nc.width=w; nc.height=h;
-        nc.getContext('2d').drawImage(canvas,0,0,w,h);
-        canvas=nc;
-    }
-
-    if (bitmap.close) bitmap.close();
-
-    // ---- Manual encoders ----
-    if (format==='image/bmp') {
-        const d=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
-        return encodeBMP(d);
-    }
-    if (format==='image/x-tga') {
-        const d=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
-        return encodeTGA(d);
-    }
-    if (format==='image/x-icon') {
-        const png = await new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej('PNG encode failed'),'image/png'));
-        return encodeICO(png, canvas.width, canvas.height);
-    }
-
-    // ---- Native toBlob formats ----
-    return new Promise((resolve,reject)=>{
-        canvas.toBlob(blob=>{
-            if(blob) resolve(blob);
-            else reject('Browser does not support saving as '+format.split('/')[1].toUpperCase());
-        }, format, quality);
+      });
     });
-}
 
-self.onmessage = async (e) => {
-    const { file, mode, format, targetSize, quality } = e.data;
-    try {
-        const blob = await processImage(file, mode, format, targetSize, quality);
-        self.postMessage({ ok:true, blob });
-    } catch(err) {
-        self.postMessage({ ok:false, error: String(err && err.message || err) });
+    const feedbackForm = document.getElementById('feedbackForm');
+    const feedbackThanks = document.getElementById('feedbackThanks');
+    feedbackForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('feedbackMessage').value.trim();
+      if (!msg) { showToast('Please write a short message first.', 'error'); return; }
+      const contact = document.getElementById('feedbackContact').value.trim();
+      lastFeedbackText = `Image Converter Pro Feedback\nRating: ${selectedRating}/5\nTopic: ${selectedCategory}\nContact: ${contact || 'Anonymous'}\nMessage:\n${msg}`;
+      try {
+        localStorage.setItem('icp_last_feedback', JSON.stringify({ rating: selectedRating, category: selectedCategory, msg, date: new Date().toISOString() }));
+      } catch (_) {}
+
+      const subject = encodeURIComponent(`[Image Converter Pro] ${selectedCategory} (${selectedRating}/5)`);
+      const body = encodeURIComponent(lastFeedbackText);
+      document.getElementById('emailFeedbackLink').href = `mailto:?subject=${subject}&body=${body}`;
+
+      feedbackForm.classList.add('hidden');
+      feedbackThanks.classList.remove('hidden');
+      showToast('Thank you for your feedback!', 'success');
+    });
+
+    document.getElementById('copyFeedbackBtn').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = lastFeedbackText;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Feedback copied to clipboard!', 'success');
+      } catch (_) {
+        showToast('Could not copy text.', 'error');
+      }
+      document.body.removeChild(ta);
+    });
+
+    document.getElementById('newFeedbackBtn').addEventListener('click', () => {
+      document.getElementById('feedbackMessage').value = '';
+      feedbackThanks.classList.add('hidden');
+      feedbackForm.classList.remove('hidden');
+    });
+
+    // =========================================================================
+    // 3. SETTINGS PERSISTENCE & UI SYNC
+    // =========================================================================
+    const formatSelect = document.getElementById('format');
+    const modeSelect = document.getElementById('mode');
+    const sizeInput = document.getElementById('size');
+    const sizeRow = document.getElementById('sizeRow');
+    const upscaleRow = document.getElementById('upscaleRow');
+    const allowUpscaleCheck = document.getElementById('allowUpscale');
+    const trimRow = document.getElementById('trimRow');
+    const trimToleranceInput = document.getElementById('trimTolerance');
+    const trimToleranceVal = document.getElementById('trimToleranceVal');
+    const qualityInput = document.getElementById('quality');
+    const qualityValue = document.getElementById('qualityValue');
+    const qualityRow = document.getElementById('qualityRow');
+    const bgColorRow = document.getElementById('bgColorRow');
+    const bgColorInput = document.getElementById('bgColor');
+    const combinePdfRow = document.getElementById('combinePdfRow');
+    const combinePdfCheck = document.getElementById('combinePdf');
+    const zipCheck = document.getElementById('zip');
+    const instantConvertCheck = document.getElementById('instantConvert');
+
+    const DEFAULT_SETTINGS = {
+      format: 'image/webp',
+      mode: 'resize',
+      size: 1200,
+      allowUpscale: false,
+      trimTolerance: 18,
+      quality: 90,
+      bgColor: '#ffffff',
+      combinePdf: true,
+      zip: true,
+      instantConvert: false,
+    };
+
+    function loadSettings() {
+      let s = { ...DEFAULT_SETTINGS };
+      try {
+        const saved = JSON.parse(localStorage.getItem('icp_settings'));
+        if (saved) s = { ...s, ...saved };
+      } catch (_) {}
+      formatSelect.value = s.format;
+      modeSelect.value = s.mode;
+      sizeInput.value = s.size;
+      allowUpscaleCheck.checked = s.allowUpscale;
+      trimToleranceInput.value = s.trimTolerance;
+      trimToleranceVal.textContent = s.trimTolerance;
+      qualityInput.value = s.quality;
+      qualityValue.textContent = s.quality + '%';
+      bgColorInput.value = s.bgColor;
+      combinePdfCheck.checked = s.combinePdf;
+      zipCheck.checked = s.zip;
+      instantConvertCheck.checked = s.instantConvert;
+      syncSettingsUI();
     }
-};
-`;
 
-let worker;
-function getWorker() {
-    if (!worker) {
-        const blob = new Blob([workerCode], { type:'application/javascript' });
-        worker = new Worker(URL.createObjectURL(blob));
+    function saveSettings() {
+      const s = {
+        format: formatSelect.value,
+        mode: modeSelect.value,
+        size: parseInt(sizeInput.value, 10) || 1200,
+        allowUpscale: allowUpscaleCheck.checked,
+        trimTolerance: parseInt(trimToleranceInput.value, 10) || 18,
+        quality: parseInt(qualityInput.value, 10) || 90,
+        bgColor: bgColorInput.value,
+        combinePdf: combinePdfCheck.checked,
+        zip: zipCheck.checked,
+        instantConvert: instantConvertCheck.checked,
+      };
+      try { localStorage.setItem('icp_settings', JSON.stringify(s)); } catch (_) {}
     }
-    return worker;
-}
 
-// ============ SPECIAL FORMATS (main thread) ============
-// GIF (animated) via gif.js
-function encodeAnimatedGIF(file, mode, targetSize, quality) {
-    return new Promise((resolve, reject) => {
-        const img = new Image();
+    function syncSettingsUI() {
+      const fmt = formatSelect.value;
+      const mode = modeSelect.value;
+      sizeRow.classList.toggle('hidden', mode === 'convert' || mode === 'trim');
+      upscaleRow.classList.toggle('hidden', mode !== 'resize');
+      trimRow.classList.toggle('hidden', mode !== 'trim');
+
+      const noQuality = ['image/png', 'image/bmp', 'image/x-tga', 'image/x-icon', 'image/tiff'];
+      qualityRow.classList.toggle('hidden', noQuality.includes(fmt));
+
+      const needsBg = ['image/jpeg', 'image/bmp', 'application/pdf'].includes(fmt) || mode === 'pad';
+      bgColorRow.classList.toggle('hidden', !needsBg);
+
+      combinePdfRow.classList.toggle('hidden', fmt !== 'application/pdf');
+    }
+
+    [formatSelect, modeSelect, sizeInput, allowUpscaleCheck, trimToleranceInput, qualityInput, bgColorInput, combinePdfCheck, zipCheck, instantConvertCheck].forEach(el => {
+      el.addEventListener('input', () => {
+        qualityValue.textContent = qualityInput.value + '%';
+        trimToleranceVal.textContent = trimToleranceInput.value;
+        syncSettingsUI();
+        saveSettings();
+      });
+      el.addEventListener('change', () => {
+        syncSettingsUI();
+        saveSettings();
+      });
+    });
+
+    document.querySelectorAll('.bg-swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        bgColorInput.value = btn.dataset.color;
+        saveSettings();
+      });
+    });
+
+    document.getElementById('resetSettingsBtn').addEventListener('click', () => {
+      localStorage.removeItem('icp_settings');
+      loadSettings();
+      showToast('Settings reset to defaults.', 'success');
+    });
+
+    loadSettings();
+
+    // =========================================================================
+    // 4. UTILITIES & TOAST
+    // =========================================================================
+    const toastEl = document.getElementById('toast');
+    let toastTimer;
+    function showToast(msg, type = '') {
+      toastEl.textContent = msg;
+      toastEl.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-3 rounded-xl text-sm font-medium shadow-xl transition-all duration-300 max-w-[90vw] text-center translate-y-0 opacity-100 ' + (
+        type === 'success' ? 'bg-emerald-600 text-white' :
+        type === 'error' ? 'bg-rose-600 text-white' :
+        'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+      );
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('translate-y-24', 'opacity-0');
+        toastEl.classList.remove('translate-y-0', 'opacity-100');
+      }, 3200);
+    }
+
+    function formatBytes(b) {
+      if (b === 0) return '0 B';
+      const k = 1024, s = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(b) / Math.log(k));
+      return (b / Math.pow(k, i)).toFixed(1) + ' ' + s[i];
+    }
+
+    function escapeHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    // =========================================================================
+    // 5. INPUT DECODERS FOR TIFF & TGA
+    // =========================================================================
+    function decodeTGAToImageData(buffer) {
+      const data = new Uint8Array(buffer);
+      const idLength = data[0];
+      const imageType = data[2];
+      const width = data[12] | (data[13] << 8);
+      const height = data[14] | (data[15] << 8);
+      const bpp = data[16];
+      const descriptor = data[17];
+      const topOrigin = (descriptor & 0x20) !== 0;
+
+      if (![2, 10].includes(imageType) || ![24, 32].includes(bpp)) {
+        throw new Error('Only 24/32-bit uncompressed or RLE TGA files are supported.');
+      }
+
+      const bytesPerPixel = bpp / 8;
+      const pixelCount = width * height;
+      const rgba = new Uint8ClampedArray(pixelCount * 4);
+      let offset = 18 + idLength;
+
+      if (imageType === 2) {
+        for (let i = 0; i < pixelCount; i++) {
+          const b = data[offset++], g = data[offset++], r = data[offset++];
+          const a = bytesPerPixel === 4 ? data[offset++] : 255;
+          const x = i % width;
+          const y = topOrigin ? Math.floor(i / width) : (height - 1 - Math.floor(i / width));
+          const dst = (y * width + x) * 4;
+          rgba[dst] = r; rgba[dst + 1] = g; rgba[dst + 2] = b; rgba[dst + 3] = a;
+        }
+      } else {
+        // RLE compressed
+        let i = 0;
+        while (i < pixelCount && offset < data.length) {
+          const header = data[offset++];
+          const count = (header & 0x7f) + 1;
+          if (header & 0x80) {
+            const b = data[offset++], g = data[offset++], r = data[offset++];
+            const a = bytesPerPixel === 4 ? data[offset++] : 255;
+            for (let k = 0; k < count && i < pixelCount; k++, i++) {
+              const x = i % width;
+              const y = topOrigin ? Math.floor(i / width) : (height - 1 - Math.floor(i / width));
+              const dst = (y * width + x) * 4;
+              rgba[dst] = r; rgba[dst + 1] = g; rgba[dst + 2] = b; rgba[dst + 3] = a;
+            }
+          } else {
+            for (let k = 0; k < count && i < pixelCount; k++, i++) {
+              const b = data[offset++], g = data[offset++], r = data[offset++];
+              const a = bytesPerPixel === 4 ? data[offset++] : 255;
+              const x = i % width;
+              const y = topOrigin ? Math.floor(i / width) : (height - 1 - Math.floor(i / width));
+              const dst = (y * width + x) * 4;
+              rgba[dst] = r; rgba[dst + 1] = g; rgba[dst + 2] = b; rgba[dst + 3] = a;
+            }
+          }
+        }
+      }
+      return new ImageData(rgba, width, height);
+    }
+
+    async function imageDataToPngBlob(imgData) {
+      const c = document.createElement('canvas');
+      c.width = imgData.width;
+      c.height = imgData.height;
+      c.getContext('2d').putImageData(imgData, 0, 0);
+      const blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('PNG conversion failed')), 'image/png'));
+      c.width = 0; c.height = 0;
+      return blob;
+    }
+
+    async function prepareInputFile(file) {
+      const lower = file.name.toLowerCase();
+      if (lower.endsWith('.tif') || lower.endsWith('.tiff') || file.type === 'image/tiff') {
+        const buf = await file.arrayBuffer();
+        const ifds = UTIF.decode(buf);
+        if (!ifds.length) throw new Error('Invalid TIFF file');
+        UTIF.decodeImage(buf, ifds[0]);
+        const rgba = UTIF.toRGBA8(ifds[0]);
+        const imgData = new ImageData(new Uint8ClampedArray(rgba), ifds[0].width, ifds[0].height);
+        const pngBlob = await imageDataToPngBlob(imgData);
+        return { sourceBlob: pngBlob, width: imgData.width, height: imgData.height };
+      }
+      if (lower.endsWith('.tga') || file.type === 'image/x-tga') {
+        const buf = await file.arrayBuffer();
+        const imgData = decodeTGAToImageData(buf);
+        const pngBlob = await imageDataToPngBlob(imgData);
+        return { sourceBlob: pngBlob, width: imgData.width, height: imgData.height };
+      }
+      // Standard browser-decodable image
+      const dims = await new Promise((resolve) => {
         const url = URL.createObjectURL(file);
-        img.onload = () => {
-            URL.revokeObjectURL(url);
-            const gif = new GIF({ workers: 2, quality: Math.round(quality * 10), width: img.width, height: img.height });
-            gif.addFrame(img, { copy: true, delay: 100 });
-            gif.on('finished', blob => resolve(blob));
-            gif.on('progress', p => {});
-            gif.render();
-        };
-        img.onerror = () => { URL.revokeObjectURL(url); reject('Failed to load image for GIF'); };
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve({ width: img.naturalWidth, height: img.naturalHeight }); };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve({ width: 0, height: 0 }); };
         img.src = url;
+      });
+      return { sourceBlob: file, width: dims.width, height: dims.height };
+    }
+
+    // =========================================================================
+    // 6. FILE QUEUE STATE & UI
+    // =========================================================================
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    const fileHeader = document.getElementById('fileHeader');
+    const queueStats = document.getElementById('queueStats');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const actionBar = document.getElementById('actionBar');
+    const convertBtn = document.getElementById('convertBtn');
+    const convertCount = document.getElementById('convertCount');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressFill = document.getElementById('progressFill');
+    const progressStatus = document.getElementById('progressStatus');
+    const progressPercent = document.getElementById('progressPercent');
+
+    let files = [];
+    let idCounter = 0;
+    let isConverting = false;
+    let cancelRequested = false;
+
+    const IMAGE_TYPES = /^image\//;
+    const EXT_TYPES = /\.(tga|ico|bmp|avif|svg|tiff|tif|webp|png|jpe?g|gif)$/i;
+
+    dropZone.addEventListener('click', () => { if (!isConverting) fileInput.click(); });
+    dropZone.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && !isConverting) { e.preventDefault(); fileInput.click(); }
     });
-}
+    fileInput.addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
 
-// TIFF via UTIF.js
-function encodeTIFF(canvas) {
-    return new Promise((resolve, reject) => {
-        try {
-            const ctx = canvas.getContext('2d');
-            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const w = canvas.width, h = canvas.height;
-            const rgba = new Uint8Array(imageData.data.buffer);
-            const tiff = UTIF.encodeImage(rgba, w, h);
-            const blob = new Blob([tiff], { type: 'image/tiff' });
-            resolve(blob);
-        } catch (e) { reject(e); }
+    ['dragover', 'drop'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
+    document.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      if (!isConverting) document.body.classList.add('page-dragover');
     });
-}
-
-// PDF via jsPDF
-function encodePDF(canvas) {
-    return new Promise((resolve, reject) => {
-        try {
-            const { jsPDF } = window.jspdf;
-            const imgData = canvas.toDataURL('image/jpeg', 0.95);
-            const pdf = new jsPDF({
-                orientation: canvas.width > canvas.height ? 'landscape' : 'portrait',
-                unit: 'px',
-                format: [canvas.width, canvas.height]
-            });
-            pdf.addImage(imgData, 'JPEG', 0, 0, canvas.width, canvas.height);
-            const blob = pdf.output('blob');
-            resolve(blob);
-        } catch (e) { reject(e); }
+    document.addEventListener('dragleave', (e) => {
+      if (e.relatedTarget === null) document.body.classList.remove('page-dragover');
     });
-}
+    document.addEventListener('drop', (e) => {
+      e.preventDefault();
+      document.body.classList.remove('page-dragover');
+      if (isConverting) { showToast('Please wait for the current batch to finish.', 'error'); return; }
+      if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+    });
 
-// ============ CONVERSION ============
-convertBtn.addEventListener('click', async () => {
-    if (files.length === 0) return;
+    // Paste from Clipboard (Ctrl+V / Cmd+V)
+    document.addEventListener('paste', (e) => {
+      if (isConverting) return;
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      const pasted = [];
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const f = item.getAsFile();
+          if (f) pasted.push(new File([f], `pasted-image-${Date.now()}.png`, { type: f.type }));
+        }
+      }
+      if (pasted.length) {
+        addFiles(pasted);
+        showToast(`Pasted ${pasted.length} image(s) from clipboard!`, 'success');
+      }
+    });
 
-    convertBtn.disabled = true;
-    cancelBtn.style.display = 'block';
-    cancelBtn.disabled = false;
-    cancelBtn.textContent = '✋ Cancel';
-    cancelRequested = false;
-    progressWrap.style.display = 'block';
-    progressFill.style.width = '0%';
-    progressPercent.textContent = '0%';
+    async function addFiles(list) {
+      const arr = Array.from(list);
+      const valid = arr.filter(f => IMAGE_TYPES.test(f.type) || EXT_TYPES.test(f.name));
+      const skipped = arr.length - valid.length;
+      if (skipped > 0) showToast(`${skipped} non-image file(s) skipped.`, 'error');
+      if (!valid.length) return;
 
-    const format = formatSelect.value;
-    const mode = modeSelect.value;
-    const targetSize = parseInt(sizeInput.value) || 800;
-    const quality = parseInt(qualityInput.value) / 100;
-    const makeZip = zipCheck.checked;
-    const zip = new JSZip();
+      for (const file of valid) {
+        const id = 'f' + (idCounter++);
+        const entry = {
+          id,
+          file,
+          sourceBlob: file,
+          thumbUrl: URL.createObjectURL(file),
+          width: 0,
+          height: 0,
+          resultBlob: null,
+          resultUrl: null,
+          resultName: null,
+          resultDims: null,
+          ready: false,
+          error: null,
+          readyPromise: null,
+        };
+        files.push(entry);
+        renderFileItem(entry);
 
-    let successCount = 0;
-    const currentFiles = [...files];
+        // Decode TIFF/TGA or read dimensions asynchronously
+        entry.readyPromise = prepareInputFile(file).then(({ sourceBlob, width, height }) => {
+          entry.sourceBlob = sourceBlob;
+          entry.width = width;
+          entry.height = height;
+          if (sourceBlob !== file) {
+            URL.revokeObjectURL(entry.thumbUrl);
+            entry.thumbUrl = URL.createObjectURL(sourceBlob);
+            const imgEl = document.getElementById(`thumb-${id}`);
+            if (imgEl) imgEl.src = entry.thumbUrl;
+          }
+          const metaEl = document.getElementById(`meta-${id}`);
+          if (metaEl && !entry.resultBlob) {
+            const dimStr = width && height ? `${width} × ${height} · ` : '';
+            metaEl.textContent = `${dimStr}${formatBytes(file.size)}`;
+          }
+          entry.ready = true;
+          entry.error = null;
+          updateQueueUI();
+          if (instantConvertCheck.checked && !isConverting && files.length && files.every(f => f.ready && !f.error)) {
+            convertBtn.click();
+          }
+        }).catch(err => {
+          entry.error = err;
+          entry.ready = false;
+          const statusEl = document.getElementById(`status-${id}`);
+          if (statusEl) {
+            statusEl.textContent = 'Decode Error';
+            statusEl.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300';
+          }
+          console.error('Image preparation failed:', file.name, err);
+          updateQueueUI();
+        });
+      }
 
-    for (let i = 0; i < currentFiles.length; i++) {
-        if (cancelRequested) break;
-        const { file, id } = currentFiles[i];
-        const pct = Math.round((i / currentFiles.length) * 100);
-        progressFill.style.width = pct + '%';
-        progressPercent.textContent = pct + '%';
-        progressStatus.textContent = `Processing ${i+1}/${currentFiles.length}: ${file.name}`;
+      updateQueueUI();
 
-        try {
-            let blob;
+    }
 
-            // Special formats handled on main thread
-            if (format === 'image/gif') {
-                blob = await encodeAnimatedGIF(file, mode, targetSize, quality);
-            } else if (format === 'image/tiff') {
-                // Need canvas first — use worker to get canvas data, then encode
-                const canvasBlob = await new Promise((resolve, reject) => {
-                    const w = getWorker();
-                    w.onmessage = (e) => e.data.ok ? resolve(e.data.blob) : reject(new Error(e.data.error));
-                    w.onerror = (e) => reject(new Error(e.message));
-                    w.postMessage({ file, mode, format: 'image/png', targetSize, quality });
-                });
-                const bmp = await createImageBitmap(canvasBlob);
-                const c = document.createElement('canvas');
-                c.width = bmp.width; c.height = bmp.height;
-                c.getContext('2d').drawImage(bmp, 0, 0);
-                blob = await encodeTIFF(c);
-                if (bmp.close) bmp.close();
-            } else if (format === 'application/pdf') {
-                const canvasBlob = await new Promise((resolve, reject) => {
-                    const w = getWorker();
-                    w.onmessage = (e) => e.data.ok ? resolve(e.data.blob) : reject(new Error(e.data.error));
-                    w.onerror = (e) => reject(new Error(e.message));
-                    w.postMessage({ file, mode, format: 'image/png', targetSize, quality });
-                });
-                const bmp = await createImageBitmap(canvasBlob);
-                const c = document.createElement('canvas');
-                c.width = bmp.width; c.height = bmp.height;
-                c.getContext('2d').drawImage(bmp, 0, 0);
-                blob = await encodePDF(c);
-                if (bmp.close) bmp.close();
-            } else {
-                // Standard formats via worker
-                blob = await new Promise((resolve, reject) => {
-                    const w = getWorker();
-                    w.onmessage = (e) => e.data.ok ? resolve(e.data.blob) : reject(new Error(e.data.error));
-                    w.onerror = (e) => reject(new Error(e.message));
-                    w.postMessage({ file, mode, format, targetSize, quality });
-                });
+    function renderFileItem(entry) {
+      const item = document.createElement('div');
+      item.className = 'animate-item flex items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-sm';
+      item.dataset.id = entry.id;
+      item.innerHTML = `
+        <div class="w-12 h-12 rounded-xl overflow-hidden checkerboard border border-slate-200 dark:border-slate-700 shrink-0 flex items-center justify-center">
+          <img id="thumb-${entry.id}" src="${entry.thumbUrl}" alt="" class="w-full h-full object-cover" />
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2">
+            <p class="text-sm font-semibold truncate">${escapeHtml(entry.file.name)}</p>
+            <span id="status-${entry.id}" class="hidden text-xs font-semibold px-2 py-0.5 rounded-full shrink-0"></span>
+          </div>
+          <p id="meta-${entry.id}" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${formatBytes(entry.file.size)}</p>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="prev-${entry.id}" type="button" class="hidden p-2 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-500/10 transition-colors cursor-pointer" title="Preview Before / After" aria-label="Preview">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          </button>
+          <button id="dl-${entry.id}" type="button" class="hidden p-2 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors cursor-pointer" title="Download this file" aria-label="Download">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          </button>
+          <button type="button" class="remove-btn p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors cursor-pointer" title="Remove" aria-label="Remove">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      `;
+
+      item.querySelector('.remove-btn').addEventListener('click', () => removeFile(entry.id));
+      item.querySelector(`#prev-${entry.id}`).addEventListener('click', () => openPreview(entry));
+      item.querySelector(`#dl-${entry.id}`).addEventListener('click', () => {
+        if (entry.resultBlob) downloadBlob(entry.resultBlob, entry.resultName);
+      });
+      fileList.appendChild(item);
+    }
+
+    function openPreview(entry) {
+      if (!entry.resultBlob) return;
+      document.getElementById('previewTitle').textContent = entry.resultName;
+      document.getElementById('previewOrigImg').src = entry.thumbUrl;
+      const origDims = entry.width && entry.height ? `${entry.width}×${entry.height} · ` : '';
+      document.getElementById('previewOrigMeta').textContent = `${origDims}${formatBytes(entry.file.size)}`;
+
+      const newDims = entry.resultDims ? `${entry.resultDims.width}×${entry.resultDims.height} · ` : '';
+      document.getElementById('previewNewMeta').textContent = `${newDims}${formatBytes(entry.resultBlob.size)}`;
+
+      const newImg = document.getElementById('previewNewImg');
+      const pdfFallback = document.getElementById('previewPdfFallback');
+      if (entry.resultBlob.type === 'application/pdf') {
+        newImg.classList.add('hidden');
+        pdfFallback.classList.remove('hidden');
+      } else {
+        pdfFallback.classList.add('hidden');
+        newImg.classList.remove('hidden');
+        newImg.src = entry.resultUrl;
+      }
+
+      document.getElementById('previewDownloadBtn').onclick = () => downloadBlob(entry.resultBlob, entry.resultName);
+      openModal('previewModal');
+    }
+
+    function removeFile(id) {
+      if (isConverting) return;
+      const idx = files.findIndex(f => f.id === id);
+      if (idx > -1) {
+        URL.revokeObjectURL(files[idx].thumbUrl);
+        if (files[idx].resultUrl) URL.revokeObjectURL(files[idx].resultUrl);
+        files.splice(idx, 1);
+      }
+      const el = fileList.querySelector(`[data-id="${id}"]`);
+      if (el) el.remove();
+      updateQueueUI();
+    }
+
+    clearAllBtn.addEventListener('click', () => {
+      if (isConverting) return;
+      files.forEach(f => {
+        URL.revokeObjectURL(f.thumbUrl);
+        if (f.resultUrl) URL.revokeObjectURL(f.resultUrl);
+      });
+      files = [];
+      fileList.innerHTML = '';
+      updateQueueUI();
+    });
+
+    function updateQueueUI() {
+      const hasFiles = files.length > 0;
+      fileHeader.classList.toggle('hidden', !hasFiles);
+      actionBar.classList.toggle('hidden', !hasFiles);
+      const allReady = hasFiles && files.every(f => f.ready && !f.error);
+      convertBtn.disabled = !hasFiles || !allReady || isConverting;
+      convertBtn.title = hasFiles && !allReady ? 'Waiting for image decoding to finish, or remove files that failed to decode.' : '';
+      convertCount.textContent = hasFiles ? `(${files.length})` : '';
+      const totalBytes = files.reduce((sum, f) => sum + f.file.size, 0);
+      queueStats.textContent = hasFiles ? `(${files.length} file${files.length > 1 ? 's' : ''} · ${formatBytes(totalBytes)})` : '';
+    }
+
+    // =========================================================================
+    // 7. WEB WORKER (OFFSCREENCANVAS — ZERO DOM CALLS) + MAIN-THREAD FALLBACK
+    // =========================================================================
+    const workerSource = `
+      function encodeBMP(imgData) {
+        const { width, height, data } = imgData;
+        const rowSize = Math.floor((24 * width + 31) / 32) * 4;
+        const fileSize = 54 + rowSize * height;
+        const buf = new ArrayBuffer(fileSize);
+        const v = new DataView(buf);
+        v.setUint8(0, 0x42); v.setUint8(1, 0x4D);
+        v.setUint32(2, fileSize, true); v.setUint32(10, 54, true); v.setUint32(14, 40, true);
+        v.setInt32(18, width, true); v.setInt32(22, height, true);
+        v.setUint16(26, 1, true); v.setUint16(28, 24, true); v.setUint32(34, rowSize * height, true);
+        for (let y = 0; y < height; y++) {
+          const sy = height - 1 - y;
+          for (let x = 0; x < width; x++) {
+            const si = (sy * width + x) * 4, di = 54 + y * rowSize + x * 3;
+            v.setUint8(di, data[si + 2]); v.setUint8(di + 1, data[si + 1]); v.setUint8(di + 2, data[si]);
+          }
+        }
+        return new Blob([buf], { type: 'image/bmp' });
+      }
+
+      function encodeTGA(imgData) {
+        const { width, height, data } = imgData;
+        const buf = new ArrayBuffer(18 + width * height * 4);
+        const v = new DataView(buf);
+        v.setUint8(2, 2); v.setUint16(12, width, true); v.setUint16(14, height, true);
+        v.setUint8(16, 32); v.setUint8(17, 0x28);
+        let o = 18;
+        for (let i = 0; i < width * height; i++) {
+          const si = i * 4;
+          v.setUint8(o++, data[si + 2]); v.setUint8(o++, data[si + 1]); v.setUint8(o++, data[si]); v.setUint8(o++, data[si + 3]);
+        }
+        return new Blob([buf], { type: 'image/x-tga' });
+      }
+
+      function encodeICO(pngBlob, width, height) {
+        const hdr = new ArrayBuffer(22);
+        const v = new DataView(hdr);
+        v.setUint16(0, 0, true); v.setUint16(2, 1, true); v.setUint16(4, 1, true);
+        v.setUint8(6, width >= 256 ? 0 : width); v.setUint8(7, height >= 256 ? 0 : height);
+        v.setUint8(8, 0); v.setUint8(9, 0); v.setUint16(10, 1, true); v.setUint16(12, 32, true);
+        v.setUint32(14, pngBlob.size, true); v.setUint32(18, 22, true);
+        return new Blob([hdr, pngBlob], { type: 'image/x-icon' });
+      }
+
+      function autoTrimOffscreen(canvas, tol) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        const d = ctx.getImageData(0, 0, w, h).data;
+
+        // Sample all 4 corners to find the dominant background color
+        const corners = [
+          0,
+          (w - 1) * 4,
+          ((h - 1) * w) * 4,
+          ((h - 1) * w + (w - 1)) * 4
+        ].map(i => [d[i], d[i + 1], d[i + 2], d[i + 3]]);
+
+        let bg = corners[0];
+        let bestCount = 0;
+        for (let a = 0; a < 4; a++) {
+          let count = 0;
+          for (let b = 0; b < 4; b++) {
+            const diff = Math.max(
+              Math.abs(corners[a][0] - corners[b][0]),
+              Math.abs(corners[a][1] - corners[b][1]),
+              Math.abs(corners[a][2] - corners[b][2]),
+              Math.abs(corners[a][3] - corners[b][3])
+            );
+            if (diff <= tol) count++;
+          }
+          if (count > bestCount) { bestCount = count; bg = corners[a]; }
+        }
+
+        let minX = w, minY = h, maxX = 0, maxY = 0, has = false;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            const diff = Math.max(
+              Math.abs(d[i] - bg[0]),
+              Math.abs(d[i + 1] - bg[1]),
+              Math.abs(d[i + 2] - bg[2]),
+              Math.abs(d[i + 3] - bg[3])
+            );
+            if (diff > tol) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              has = true;
             }
+          }
+        }
+        if (has && maxX >= minX && maxY >= minY) {
+          const cw = maxX - minX + 1, ch = maxY - minY + 1;
+          if (cw === w && ch === h) return canvas;
+          const nc = new OffscreenCanvas(cw, ch);
+          nc.getContext('2d').drawImage(canvas, minX, minY, cw, ch, 0, 0, cw, ch);
+          canvas.width = 0; canvas.height = 0;
+          return nc;
+        }
+        return canvas;
+      }
 
-            const baseName = file.name.replace(/\.[^.]+$/, '');
-            let ext = format.split('/')[1];
-            if (ext === 'jpeg') ext = 'jpg';
-            if (ext === 'x-icon') ext = 'ico';
-            if (ext === 'x-tga') ext = 'tga';
-            if (format === 'application/pdf') ext = 'pdf';
-            if (format === 'image/tiff') ext = 'tiff';
-            const newName = `${baseName}.${ext}`;
+      self.onmessage = async (e) => {
+        const { sourceBlob, mode, format, targetSize, allowUpscale, trimTolerance, quality, bgColor, returnRawCanvas } = e.data;
+        try {
+          // Decode at natural dimensions to preserve exact aspect ratio
+          const bitmap = await createImageBitmap(sourceBlob, { imageOrientation: 'from-image' });
+          let natW = bitmap.width, natH = bitmap.height;
 
-            const originalSize = file.size;
-            const newSize = blob.size;
-            const savedPercent = Math.max(0, Math.round((1 - (newSize / originalSize)) * 100));
+          // Cap gigantic images (>8192px) proportionally
+          const MAX_DIM = 8192;
+          const MAX_PIXELS = 40000000;
+          if (natW > MAX_DIM || natH > MAX_DIM || natW * natH > MAX_PIXELS) {
+            const s = Math.min(MAX_DIM / natW, MAX_DIM / natH, Math.sqrt(MAX_PIXELS / (natW * natH)));
+            natW = Math.max(1, Math.round(natW * s));
+            natH = Math.max(1, Math.round(natH * s));
+          }
 
-            const metaEl = document.getElementById(`meta-${id}`);
-            if (metaEl) {
-                const savedText = savedPercent > 0 ? `<span class="savings">(Saved ${savedPercent}%)</span>` : '';
-                metaEl.innerHTML = `${formatBytes(originalSize)} → ${formatBytes(newSize)} ${savedText}`;
+          let canvas = new OffscreenCanvas(natW, natH);
+          let ctx = canvas.getContext('2d');
+          ctx.drawImage(bitmap, 0, 0, natW, natH);
+          bitmap.close();
+
+          if (mode === 'trim') {
+            canvas = autoTrimOffscreen(canvas, trimTolerance);
+          }
+
+          let outW = canvas.width, outH = canvas.height;
+
+          if (mode === 'pad') {
+            const dim = Math.min(targetSize, MAX_DIM);
+            const nc = new OffscreenCanvas(dim, dim);
+            const nctx = nc.getContext('2d');
+            nctx.fillStyle = bgColor || '#ffffff';
+            nctx.fillRect(0, 0, dim, dim);
+            const scale = Math.min(allowUpscale ? Infinity : 1, dim / outW, dim / outH);
+            const dw = Math.round(outW * scale), dh = Math.round(outH * scale);
+            nctx.drawImage(canvas, Math.round((dim - dw) / 2), Math.round((dim - dh) / 2), dw, dh);
+            canvas.width = 0; canvas.height = 0;
+            canvas = nc;
+          } else if (mode === 'resize') {
+            const maxEdge = Math.max(outW, outH);
+            if (maxEdge > targetSize || (allowUpscale && maxEdge < targetSize)) {
+              const scale = targetSize / maxEdge;
+              const nw = Math.max(1, Math.round(outW * scale));
+              const nh = Math.max(1, Math.round(outH * scale));
+              const nc = new OffscreenCanvas(nw, nh);
+              nc.getContext('2d').drawImage(canvas, 0, 0, nw, nh);
+              canvas.width = 0; canvas.height = 0;
+              canvas = nc;
             }
+          }
 
-            if (makeZip) zip.file(newName, blob);
-            else downloadBlob(blob, newName);
-            successCount++;
+          // ICO strict spec: cap to 256x256 preserving aspect ratio
+          if (format === 'image/x-icon' && (canvas.width > 256 || canvas.height > 256)) {
+            const scale = 256 / Math.max(canvas.width, canvas.height);
+            const nw = Math.max(1, Math.round(canvas.width * scale));
+            const nh = Math.max(1, Math.round(canvas.height * scale));
+            const nc = new OffscreenCanvas(nw, nh);
+            nc.getContext('2d').drawImage(canvas, 0, 0, nw, nh);
+            canvas.width = 0; canvas.height = 0;
+            canvas = nc;
+          }
+
+          // Opaque background fill for JPG, BMP, PDF
+          const isOpaque = ['image/jpeg', 'image/bmp', 'application/pdf'].includes(format);
+          if (isOpaque && mode !== 'pad') {
+            const nc = new OffscreenCanvas(canvas.width, canvas.height);
+            const nctx = nc.getContext('2d');
+            nctx.fillStyle = bgColor || '#ffffff';
+            nctx.fillRect(0, 0, nc.width, nc.height);
+            nctx.drawImage(canvas, 0, 0);
+            canvas.width = 0; canvas.height = 0;
+            canvas = nc;
+          }
+
+          const finalW = canvas.width, finalH = canvas.height;
+
+          // If main thread needs raw pixels (for TIFF, PDF, GIF)
+          if (returnRawCanvas) {
+            const pngBlob = await canvas.convertToBlob({ type: 'image/png' });
+            canvas.width = 0; canvas.height = 0;
+            self.postMessage({ ok: true, blob: pngBlob, width: finalW, height: finalH });
+            return;
+          }
+
+          let blob;
+          if (format === 'image/bmp') {
+            blob = encodeBMP(canvas.getContext('2d').getImageData(0, 0, finalW, finalH));
+          } else if (format === 'image/x-tga') {
+            blob = encodeTGA(canvas.getContext('2d').getImageData(0, 0, finalW, finalH));
+          } else if (format === 'image/x-icon') {
+            const png = await canvas.convertToBlob({ type: 'image/png' });
+            blob = encodeICO(png, finalW, finalH);
+          } else {
+            blob = await canvas.convertToBlob({ type: format, quality });
+            // Detect silent fallback (e.g. browser returning image/png when image/avif requested)
+            if (blob.type !== format) {
+              throw new Error('Your browser does not support encoding ' + format.split('/')[1].toUpperCase() + ' images.');
+            }
+          }
+
+          canvas.width = 0; canvas.height = 0;
+          self.postMessage({ ok: true, blob, width: finalW, height: finalH });
         } catch (err) {
-            console.error('Failed:', file.name, err);
-            showToast(`❌ Failed: ${err.message || err}`, 'error');
+          self.postMessage({ ok: false, error: String(err && err.message || err) });
         }
+      };
+    `;
+
+    let activeWorker = null;
+    let workerBlobUrl = null;
+
+    function getWorker() {
+      if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined') {
+        throw new Error('This browser does not support the required image-processing features. Use a recent version of Chrome, Edge, or Firefox.');
+      }
+      if (!activeWorker) {
+        if (!workerBlobUrl) {
+          workerBlobUrl = URL.createObjectURL(new Blob([workerSource], { type: 'application/javascript' }));
+        }
+        activeWorker = new Worker(workerBlobUrl);
+      }
+      return activeWorker;
     }
 
-    if (cancelRequested) {
-        progressStatus.textContent = `⏹️ Cancelled. ${successCount}/${currentFiles.length} done`;
-        showToast('⏹️ Conversion cancelled', 'error');
-    } else {
-        progressFill.style.width = '100%';
-        progressPercent.textContent = '100%';
+    function terminateWorker() {
+      if (activeWorker) {
+        activeWorker.terminate();
+        activeWorker = null;
+      }
+      if (pendingWorkerReject) {
+        const reject = pendingWorkerReject;
+        pendingWorkerReject = null;
+        reject(new Error('Conversion cancelled by user.'));
+      }
+    }
 
-        if (makeZip && successCount > 0) {
-            progressStatus.textContent = 'Creating ZIP...';
-            const content = await zip.generateAsync({ type:'blob' }, (m) => {
-                progressFill.style.width = m.percent + '%';
-                progressPercent.textContent = Math.round(m.percent) + '% (Zipping)';
+    let pendingWorkerReject = null;
+    function runInWorker(payload) {
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        const finish = (fn, value) => {
+          if (settled) return;
+          settled = true;
+          if (pendingWorkerReject === abort) pendingWorkerReject = null;
+          fn(value);
+        };
+        const abort = (reason) => finish(reject, reason instanceof Error ? reason : new Error(String(reason || 'Conversion cancelled.')));
+        try {
+          const w = getWorker();
+          pendingWorkerReject = abort;
+          w.onmessage = (e) => {
+            if (e.data.ok) finish(resolve, e.data);
+            else finish(reject, new Error(e.data.error || 'Image conversion failed.'));
+          };
+          w.onerror = (e) => finish(reject, new Error(e.message || 'Worker error'));
+          w.postMessage(payload);
+        } catch (err) {
+          finish(reject, err);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 8. SPECIAL ENCODERS (GIF, TIFF, PDF)
+    // =========================================================================
+    let gifWorkerBlobUrl = null;
+    async function getGifWorkerUrl() {
+      if (gifWorkerBlobUrl) return gifWorkerBlobUrl;
+      const res = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js');
+      if (!res.ok) throw new Error('Could not load GIF worker script.');
+      const text = await res.text();
+      gifWorkerBlobUrl = URL.createObjectURL(new Blob([text], { type: 'application/javascript' }));
+      return gifWorkerBlobUrl;
+    }
+
+    async function encodeGIF(pngBlob, qualityPct) {
+      const workerScript = await getGifWorkerUrl();
+      const bmp = await createImageBitmap(pngBlob);
+      const c = document.createElement('canvas');
+      c.width = bmp.width; c.height = bmp.height;
+      c.getContext('2d').drawImage(bmp, 0, 0);
+      bmp.close();
+
+      // Static single-frame GIF export. Animated source-frame preservation is not supported yet.
+      // Fix inverted gif.js quality: 1 = best, 20 = lowest
+      const gifQuality = Math.max(1, Math.round((100 - qualityPct) / 5) + 1);
+      return new Promise((resolve, reject) => {
+        const gif = new GIF({ workers: 2, quality: gifQuality, width: c.width, height: c.height, workerScript });
+        gif.addFrame(c, { copy: true, delay: 100 });
+        gif.on('finished', (blob) => { c.width = 0; c.height = 0; resolve(blob); });
+        gif.on('abort', () => { c.width = 0; c.height = 0; reject(new Error('GIF encoding aborted')); });
+        gif.render();
+      });
+    }
+
+    async function encodeTIFF(pngBlob) {
+      const bmp = await createImageBitmap(pngBlob);
+      const c = document.createElement('canvas');
+      c.width = bmp.width; c.height = bmp.height;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(bmp, 0, 0);
+      bmp.close();
+      const imgData = ctx.getImageData(0, 0, c.width, c.height);
+      const tiffBuf = UTIF.encodeImage(new Uint8Array(imgData.data.buffer), c.width, c.height);
+      c.width = 0; c.height = 0;
+      return new Blob([tiffBuf], { type: 'image/tiff' });
+    }
+
+    async function pngBlobToJpegDataUrl(pngBlob, quality) {
+      const bmp = await createImageBitmap(pngBlob);
+      const c = document.createElement('canvas');
+      c.width = bmp.width; c.height = bmp.height;
+      c.getContext('2d').drawImage(bmp, 0, 0);
+      const dataUrl = c.toDataURL('image/jpeg', quality);
+      const dims = { width: c.width, height: c.height };
+      bmp.close();
+      c.width = 0; c.height = 0;
+      return { dataUrl, ...dims };
+    }
+
+    // =========================================================================
+    // 9. MAIN CONVERSION PIPELINE
+    // =========================================================================
+    function getExtForFormat(fmt) {
+      const map = {
+        'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp',
+        'image/avif': 'avif', 'image/bmp': 'bmp', 'image/x-tga': 'tga',
+        'image/x-icon': 'ico', 'image/gif': 'gif', 'image/tiff': 'tiff',
+        'application/pdf': 'pdf',
+      };
+      return map[fmt] || 'png';
+    }
+
+    function uniqueFilename(name, usedSet) {
+      if (!usedSet.has(name)) { usedSet.add(name); return name; }
+      const dot = name.lastIndexOf('.');
+      const base = dot > -1 ? name.slice(0, dot) : name;
+      const ext = dot > -1 ? name.slice(dot) : '';
+      let n = 1;
+      while (usedSet.has(`${base} (${n})${ext}`)) n++;
+      const finalName = `${base} (${n})${ext}`;
+      usedSet.add(finalName);
+      return finalName;
+    }
+
+    convertBtn.addEventListener('click', async () => {
+      if (!files.length || isConverting) return;
+      const notReady = files.filter(f => !f.ready || f.error);
+      if (notReady.length) {
+        showToast('Some images are still loading or could not be decoded. Remove failed files and try again.', 'error');
+        return;
+      }
+
+      isConverting = true;
+      cancelRequested = false;
+      convertBtn.disabled = true;
+      cancelBtn.classList.remove('hidden');
+      cancelBtn.disabled = false;
+      cancelBtn.textContent = 'Cancel Conversion';
+      progressWrap.classList.remove('hidden');
+      progressFill.style.width = '0%';
+      progressPercent.textContent = '0%';
+
+      const format = formatSelect.value;
+      const mode = modeSelect.value;
+      const targetSize = Math.min(8192, Math.max(16, parseInt(sizeInput.value, 10) || 1200));
+      const allowUpscale = allowUpscaleCheck.checked;
+      const trimTolerance = Math.min(255, Math.max(0, parseInt(trimToleranceInput.value, 10) || 18));
+      const qualityPct = Math.min(100, Math.max(1, parseInt(qualityInput.value, 10) || 90));
+      const quality = qualityPct / 100;
+      const bgColor = /^#[0-9a-f]{6}$/i.test(bgColorInput.value) ? bgColorInput.value : '#ffffff';
+      const makeZip = zipCheck.checked;
+      const combinePdf = format === 'application/pdf' && combinePdfCheck.checked && files.length > 1;
+      const ext = getExtForFormat(format);
+      const usedNames = new Set();
+      const outputs = [];
+      const pdfPages = [];
+      let successCount = 0;
+      let failureCount = 0;
+
+      const setStatus = (id, label, kind) => {
+        const el = document.getElementById(`status-${id}`);
+        if (!el) return;
+        const styles = {
+          working: 'bg-brand-50 dark:bg-brand-500/20 text-brand-600 dark:text-brand-300',
+          done: 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300',
+          failed: 'bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300',
+          cancelled: 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
+        };
+        el.textContent = label;
+        el.className = `text-xs font-semibold px-2 py-0.5 rounded-full shrink-0 ${styles[kind] || ''}`;
+      };
+
+      try {
+        for (let i = 0; i < files.length; i++) {
+          if (cancelRequested) break;
+          const entry = files[i];
+          progressFill.style.width = `${Math.round((i / files.length) * 100)}%`;
+          progressPercent.textContent = `${Math.round((i / files.length) * 100)}%`;
+          progressStatus.textContent = `Processing ${i + 1}/${files.length}: ${entry.file.name}`;
+          setStatus(entry.id, 'Working...', 'working');
+
+          try {
+            const needsMainThread = ['image/gif', 'image/tiff', 'application/pdf'].includes(format);
+            const workerRes = await runInWorker({
+              sourceBlob: entry.sourceBlob,
+              mode, format, targetSize, allowUpscale, trimTolerance,
+              quality, bgColor, returnRawCanvas: needsMainThread
             });
-            downloadBlob(content, 'converted_images.zip');
+            if (cancelRequested) break;
+
+            let finalBlob;
+            if (format === 'image/gif') {
+              // This is a single-frame GIF export. Animated GIF frame preservation is not implemented.
+              finalBlob = await encodeGIF(workerRes.blob, qualityPct);
+            } else if (format === 'image/tiff') {
+              finalBlob = await encodeTIFF(workerRes.blob);
+            } else if (format === 'application/pdf') {
+              const page = await pngBlobToJpegDataUrl(workerRes.blob, quality);
+              if (combinePdf) pdfPages.push(page);
+              const { jsPDF } = window.jspdf;
+              const pdf = new jsPDF({
+                orientation: page.width > page.height ? 'landscape' : 'portrait',
+                unit: 'px', format: [page.width, page.height]
+              });
+              pdf.addImage(page.dataUrl, 'JPEG', 0, 0, page.width, page.height);
+              finalBlob = pdf.output('blob');
+            } else {
+              finalBlob = workerRes.blob;
+            }
+
+            if (!(finalBlob instanceof Blob) || !finalBlob.size) throw new Error('The encoder returned an empty output file.');
+            const baseName = entry.file.name.replace(/\.[^.]+$/, '').replace(/[\\/]/g, '_') || 'image';
+            const newName = uniqueFilename(`${baseName}.${ext}`, usedNames);
+            if (entry.resultUrl) URL.revokeObjectURL(entry.resultUrl);
+            entry.resultBlob = finalBlob;
+            entry.resultUrl = URL.createObjectURL(finalBlob);
+            entry.resultName = newName;
+            entry.resultDims = { width: workerRes.width, height: workerRes.height };
+
+            const origSize = entry.file.size;
+            const newSize = finalBlob.size;
+            const deltaPct = origSize ? Math.round(((newSize - origSize) / origSize) * 100) : 0;
+            const deltaBadge = deltaPct < 0
+              ? `<span class="text-emerald-600 dark:text-emerald-400 font-semibold ml-1">(${deltaPct}%)</span>`
+              : deltaPct > 0
+                ? `<span class="text-amber-600 dark:text-amber-400 font-semibold ml-1">(+${deltaPct}%)</span>` : '';
+            const metaEl = document.getElementById(`meta-${entry.id}`);
+            if (metaEl) metaEl.innerHTML = `${workerRes.width}×${workerRes.height} · ${formatBytes(origSize)} → <strong>${formatBytes(newSize)}</strong> ${deltaBadge}`;
+            setStatus(entry.id, 'Done', 'done');
+            document.getElementById(`prev-${entry.id}`)?.classList.remove('hidden');
+            document.getElementById(`dl-${entry.id}`)?.classList.remove('hidden');
+            outputs.push({ name: newName, blob: finalBlob });
+            successCount++;
+          } catch (err) {
+            if (cancelRequested) break;
+            failureCount++;
+            console.error('Conversion failed:', entry.file.name, err);
+            setStatus(entry.id, 'Failed', 'failed');
+            showToast(`${entry.file.name}: ${err.message || err}`, 'error');
+          }
         }
 
-        if (successCount > 0) {
-            progressStatus.textContent = `✅ Done! ${successCount}/${currentFiles.length} converted`;
-            showToast(`✅ ${successCount} image(s) converted!`, 'success');
+        if (cancelRequested) {
+          progressStatus.textContent = `Cancelled. ${successCount}/${files.length} completed; ${failureCount} failed.`;
+          files.filter(f => !f.resultBlob).forEach(f => setStatus(f.id, 'Cancelled', 'cancelled'));
+          showToast('Conversion cancelled. Completed files remain available to download.', 'error');
+        } else if (successCount > 0) {
+          progressFill.style.width = '100%';
+          progressPercent.textContent = '100%';
+          if (combinePdf && pdfPages.length) {
+            progressStatus.textContent = 'Building combined PDF...';
+            const { jsPDF } = window.jspdf;
+            const first = pdfPages[0];
+            const pdf = new jsPDF({ orientation: first.width > first.height ? 'landscape' : 'portrait', unit: 'px', format: [first.width, first.height] });
+            pdf.addImage(first.dataUrl, 'JPEG', 0, 0, first.width, first.height);
+            for (let p = 1; p < pdfPages.length; p++) {
+              const pg = pdfPages[p];
+              pdf.addPage([pg.width, pg.height], pg.width > pg.height ? 'landscape' : 'portrait');
+              pdf.addImage(pg.dataUrl, 'JPEG', 0, 0, pg.width, pg.height);
+            }
+            downloadBlob(pdf.output('blob'), 'converted_images.pdf');
+            progressStatus.textContent = `Done! Combined ${pdfPages.length} pages into 1 PDF.`;
+          } else if (outputs.length === 1) {
+            downloadBlob(outputs[0].blob, outputs[0].name);
+            progressStatus.textContent = `Done! Converted ${outputs[0].name}`;
+          } else if (makeZip) {
+            progressStatus.textContent = 'Creating ZIP archive...';
+            const zip = new JSZip();
+            outputs.forEach(o => zip.file(o.name, o.blob));
+            const zipBlob = await zip.generateAsync({ type: 'blob' }, m => {
+              progressFill.style.width = `${Math.round(m.percent)}%`;
+              progressPercent.textContent = `${Math.round(m.percent)}%`;
+            });
+            downloadBlob(zipBlob, 'converted_images.zip');
+            progressStatus.textContent = `Done! ${successCount}/${files.length} images zipped.`;
+          } else {
+            progressStatus.textContent = `Downloading ${outputs.length} files...`;
+            for (const output of outputs) {
+              downloadBlob(output.blob, output.name);
+              await new Promise(resolve => setTimeout(resolve, 250));
+            }
+            progressStatus.textContent = `Done! ${successCount}/${files.length} converted.`;
+          }
+          showToast(`${successCount} converted${failureCount ? `, ${failureCount} failed` : ''}.`, failureCount ? 'error' : 'success');
+        } else if (!cancelRequested) {
+          progressStatus.textContent = 'No files were converted. Check the errors and try again.';
         }
-    }
+      } catch (err) {
+        console.error('Conversion pipeline error:', err);
+        progressStatus.textContent = `Error: ${err.message || err}`;
+        showToast(err.message || 'Conversion failed.', 'error');
+      } finally {
+        isConverting = false;
+        cancelBtn.classList.add('hidden');
+        cancelBtn.disabled = false;
+        cancelBtn.textContent = 'Cancel Conversion';
+        updateQueueUI();
+      }
+    });
 
-    setTimeout(() => {
-        progressWrap.style.display = 'none';
-        progressFill.style.width = '0%';
-        convertBtn.disabled = false;
-        cancelBtn.style.display = 'none';
-    }, 2500);
-});
-
-cancelBtn.addEventListener('click', () => {
-    cancelRequested = true;
-    cancelBtn.disabled = true;
-    cancelBtn.textContent = 'Cancelling...';
-});
-
-function downloadBlob(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-</script>
+    cancelBtn.addEventListener('click', () => {
+      if (!isConverting) return;
+      cancelRequested = true;
+      terminateWorker();
+      cancelBtn.disabled = true;
+      cancelBtn.textContent = 'Cancelling...';
+    });
+  </script>
 </body>
 </html>
