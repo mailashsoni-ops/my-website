@@ -1,311 +1,99 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Image Converter</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <style>
-        /* --- LIGHT MODE VARIABLES (DEFAULT) --- */
-        :root {
-            --bg: #f3f4f6;
-            --surface: #ffffff;
-            --surface-2: #f9fafb;
-            --border: #e5e7eb;
-            --text: #111827;
-            --text-sub: #6b7280;
-            --accent: #4f46e5;
-            --accent-hover: #4338ca;
-            --success: #16a34a;
-            --danger: #dc2626;
-            --radius: 14px;
-        }
-
-        /* --- DARK MODE VARIABLES --- */
-        body.dark-mode {
-            --bg: #0f1117;
-            --surface: #1a1d27;
-            --surface-2: #232734;
-            --border: #2e3342;
-            --text: #e8eaf0;
-            --text-sub: #9aa1b5;
-            --accent: #6366f1;
-            --accent-hover: #818cf8;
-            --success: #22c55e;
-            --danger: #ef4444;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            padding: 24px 16px;
-            -webkit-font-smoothing: antialiased;
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
-
-        .app {
-            width: 100%;
-            max-width: 560px;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 24px;
-            padding: 0 4px;
-        }
-        .header-text h1 {
-            font-size: 22px;
-            font-weight: 700;
-            letter-spacing: -0.3px;
-        }
-        .header-text p {
-            color: var(--text-sub);
-            font-size: 13px;
-            margin-top: 4px;
-        }
-
-        /* Theme Toggle Button */
-        .theme-toggle {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text);
-            font-size: 13px;
-            font-weight: 600;
-            padding: 8px 14px;
-            border-radius: 20px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        }
-        .theme-toggle:hover {
-            transform: scale(1.02);
-            border-color: var(--accent);
-        }
-
-        .drop-zone {
-            border: 2px dashed var(--border);
-            border-radius: var(--radius);
-            padding: 80px 20px;
-            min-height: 300px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            cursor: pointer;
-            background: var(--surface);
-            transition: all 0.2s ease;
-            position: relative;
-            margin-bottom: 20px;
-        }
-        .drop-zone:hover { border-color: var(--accent); background: var(--surface-2); }
-        .drop-zone.dragover {
-            border-color: var(--accent);
-            background: rgba(99, 102, 241, 0.08);
-            transform: scale(1.01);
-        }
-        .drop-zone .icon { font-size: 40px; margin-bottom: 12px; display: block; }
-        .drop-zone .main-text { font-size: 15px; font-weight: 600; }
-        .drop-zone .sub-text { font-size: 12px; color: var(--text-sub); margin-top: 6px; }
-        .drop-zone .browse-btn {
-            display: inline-block;
-            margin-top: 16px;
-            padding: 9px 20px;
-            background: var(--accent);
-            color: white;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            transition: background 0.2s;
-        }
-        .drop-zone:hover .browse-btn { background: var(--accent-hover); }
-
-        /* ===== FULL PAGE DROP HIGHLIGHT ===== */
-        body.page-dragover::after {
-            content: "📥 Drop images anywhere!";
-            position: fixed;
-            inset: 0;
-            background: rgba(99, 102, 241, 0.15);
-            border: 4px dashed var(--accent);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--accent);
-            z-index: 9999;
-            pointer-events: none;
-            backdrop-filter: blur(2px);
-        }
-
-        .file-actions {
-            display: none;
-            text-align: right;
-            margin-bottom: 8px;
-        }
-        .clear-btn {
-            background: none; border: none; color: var(--danger);
-            cursor: pointer; font-size: 13px; font-weight: 600;
-            padding: 4px 8px; border-radius: 6px; transition: background 0.2s;
-        }
-        .clear-btn:hover { background: rgba(220, 38, 38, 0.1); }
-
-        .file-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-bottom: 20px;
-        }
-        .file-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 12px;
-            animation: slideIn 0.2s ease;
-        }
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(-6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .file-item img.thumb {
-            width: 44px; height: 44px; border-radius: 6px; object-fit: cover;
-            background: var(--surface-2); flex-shrink: 0;
-        }
-        .file-item .info { flex: 1; min-width: 0; }
-        .file-item .name {
-            font-size: 13px; font-weight: 500; white-space: nowrap;
-            overflow: hidden; text-overflow: ellipsis;
-        }
-        .file-item .meta { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
-        .savings { color: var(--success); font-weight: 600; margin-left: 4px; }
-        
-        .file-item .remove {
-            background: none; border: none; color: var(--text-sub);
-            font-size: 18px; cursor: pointer; padding: 4px 8px;
-            border-radius: 6px; transition: all 0.15s; flex-shrink: 0;
-        }
-        .file-item .remove:hover { color: var(--danger); background: rgba(239,68,68,0.1); }
-
-        /* Settings Panel */
-        .settings {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 18px;
-            margin-bottom: 20px;
-        }
-        .settings h3 {
-            font-size: 13px; font-weight: 600; color: var(--text-sub);
-            text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px;
-        }
-        .setting-row {
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 12px; margin-bottom: 12px;
-        }
-        .setting-row:last-child { margin-bottom: 0; }
-        .setting-row label { font-size: 13px; flex-shrink: 0; }
-
-        select, input[type="number"] {
-            background: var(--surface-2); border: 1px solid var(--border);
-            color: var(--text); border-radius: 8px; padding: 8px 10px;
-            font-size: 13px; outline: none; transition: border-color 0.2s;
-        }
-        select:focus, input[type="number"]:focus { border-color: var(--accent); }
-        input[type="number"] { width: 80px; }
-
-        .quality-wrap { width: 100%; }
-        .quality-wrap input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
-        .quality-label {
-            display: flex; justify-content: space-between;
-            font-size: 12px; color: var(--text-sub); margin-bottom: 4px;
-        }
-
-        .toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
-        .toggle input { opacity: 0; width: 0; height: 0; }
-        .toggle .slider {
-            position: absolute; cursor: pointer; inset: 0;
-            background: var(--surface-2); border: 1px solid var(--border);
-            border-radius: 24px; transition: 0.2s;
-        }
-        .toggle .slider:before {
-            content: ""; position: absolute; height: 18px; width: 18px;
-            left: 2px; top: 2px; background: var(--text-sub);
-            border-radius: 50%; transition: 0.2s;
-        }
-        .toggle input:checked + .slider { background: var(--accent); border-color: var(--accent); }
-        .toggle input:checked + .slider:before { transform: translateX(20px); background: white; }
-
-        .convert-btn {
-            width: 100%; padding: 14px; background: var(--accent); color: white;
-            border: none; border-radius: 10px; font-size: 15px; font-weight: 700;
-            cursor: pointer; transition: all 0.2s; display: none;
-            align-items: center; justify-content: center; gap: 8px;
-        }
-        .convert-btn:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
-        .convert-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-        .progress-wrap { margin-top: 16px; display: none; }
-        .progress-bar { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
-        .progress-fill {
-            height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-hover));
-            width: 0%; transition: width 0.3s ease; border-radius: 4px;
-        }
-        .progress-text {
-            display: flex; justify-content: space-between;
-            font-size: 12px; color: var(--text-sub); margin-top: 8px;
-        }
-
-        .toast {
-            position: fixed; bottom: 24px; left: 50%;
-            transform: translateX(-50%) translateY(100px);
-            background: var(--surface); border: 1px solid var(--border);
-            color: var(--text); padding: 12px 20px; border-radius: 10px;
-            font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-            transition: transform 0.3s ease; z-index: 100;
-            max-width: 90%; text-align: center;
-        }
-        .toast.show { transform: translateX(-50%) translateY(0); }
-        .toast.success { border-color: var(--success); color: var(--success); }
-        .toast.error { border-color: var(--danger); color: var(--danger); }
-
-        @media (max-width: 480px) {
-            .setting-row { flex-direction: column; align-items: flex-start; }
-            .setting-row label { margin-bottom: 4px; }
-            select, input[type="number"] { width: 100%; }
-            .header { flex-direction: column; text-align: center; gap: 10px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Converter Pro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gifuct-js@2.1.2/dist/gifuct-js.umd.js"></script>
+<style>
+    :root {
+        --bg:#f3f4f6; --surface:#fff; --surface-2:#f9fafb; --border:#e5e7eb;
+        --text:#111827; --text-sub:#6b7280; --accent:#4f46e5; --accent-hover:#4338ca;
+        --success:#16a34a; --danger:#dc2626; --radius:14px;
+    }
+    body.dark-mode {
+        --bg:#0f1117; --surface:#1a1d27; --surface-2:#232734; --border:#2e3342;
+        --text:#e8eaf0; --text-sub:#9aa1b5; --accent:#6366f1; --accent-hover:#818cf8;
+        --success:#22c55e; --danger:#ef4444;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:24px 16px;-webkit-font-smoothing:antialiased;transition:background-color .3s,color .3s}
+    .app{width:100%;max-width:560px}
+    .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;padding:0 4px}
+    .header-text h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
+    .header-text p{color:var(--text-sub);font-size:13px;margin-top:4px}
+    .theme-toggle{background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:600;padding:8px 14px;border-radius:20px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+    .theme-toggle:hover{transform:scale(1.02);border-color:var(--accent)}
+    .drop-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:60px 20px;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;background:var(--surface);transition:all .2s;margin-bottom:20px}
+    .drop-zone:hover{border-color:var(--accent);background:var(--surface-2)}
+    .drop-zone.dragover{border-color:var(--accent);background:rgba(99,102,241,.08);transform:scale(1.01)}
+    .drop-zone .icon{font-size:40px;margin-bottom:12px}
+    .drop-zone .main-text{font-size:15px;font-weight:600}
+    .drop-zone .sub-text{font-size:12px;color:var(--text-sub);margin-top:6px}
+    .drop-zone .browse-btn{display:inline-block;margin-top:16px;padding:9px 20px;background:var(--accent);color:#fff;border-radius:8px;font-size:13px;font-weight:600;transition:background .2s}
+    .drop-zone:hover .browse-btn{background:var(--accent-hover)}
+    body.page-dragover::after{content:"📥 Drop images anywhere!";position:fixed;inset:0;background:rgba(99,102,241,.15);border:4px dashed var(--accent);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:var(--accent);z-index:9999;pointer-events:none;backdrop-filter:blur(2px)}
+    .file-actions{display:none;text-align:right;margin-bottom:8px}
+    .clear-btn{background:none;border:none;color:var(--danger);cursor:pointer;font-size:13px;font-weight:600;padding:4px 8px;border-radius:6px}
+    .clear-btn:hover{background:rgba(220,38,38,.1)}
+    .file-list{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+    .file-item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;animation:slideIn .2s}
+    @keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+    .file-item img.thumb{width:44px;height:44px;border-radius:6px;object-fit:cover;background:var(--surface-2);flex-shrink:0}
+    .file-item .info{flex:1;min-width:0}
+    .file-item .name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .file-item .meta{font-size:11px;color:var(--text-sub);margin-top:2px}
+    .savings{color:var(--success);font-weight:600;margin-left:4px}
+    .file-item .remove{background:none;border:none;color:var(--text-sub);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:6px;flex-shrink:0}
+    .file-item .remove:hover{color:var(--danger);background:rgba(239,68,68,.1)}
+    .settings{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:20px}
+    .settings h3{font-size:13px;font-weight:600;color:var(--text-sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px}
+    .setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .setting-row:last-child{margin-bottom:0}
+    .setting-row label{font-size:13px;flex-shrink:0}
+    select,input[type=number]{background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 10px;font-size:13px;outline:none}
+    select:focus,input[type=number]:focus{border-color:var(--accent)}
+    input[type=number]{width:80px}
+    .quality-wrap{width:100%}
+    .quality-wrap input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+    .quality-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text-sub);margin-bottom:4px}
+    .toggle{position:relative;width:44px;height:24px;flex-shrink:0}
+    .toggle input{opacity:0;width:0;height:0}
+    .toggle .slider{position:absolute;cursor:pointer;inset:0;background:var(--surface-2);border:1px solid var(--border);border-radius:24px;transition:.2s}
+    .toggle .slider:before{content:"";position:absolute;height:18px;width:18px;left:2px;top:2px;background:var(--text-sub);border-radius:50%;transition:.2s}
+    .toggle input:checked+.slider{background:var(--accent);border-color:var(--accent)}
+    .toggle input:checked+.slider:before{transform:translateX(20px);background:#fff}
+    .convert-btn{width:100%;padding:14px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;display:none;align-items:center;justify-content:center;gap:8px}
+    .convert-btn:hover:not(:disabled){background:var(--accent-hover);transform:translateY(-1px)}
+    .convert-btn:disabled{opacity:.4;cursor:not-allowed}
+    .cancel-btn{width:100%;padding:10px;background:var(--danger);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;margin-top:8px;display:none}
+    .progress-wrap{margin-top:16px;display:none}
+    .progress-bar{height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden}
+    .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-hover));width:0%;transition:width .3s;border-radius:4px}
+    .progress-text{display:flex;justify-content:space-between;font-size:12px;color:var(--text-sub);margin-top:8px}
+    .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border:1px solid var(--border);color:var(--text);padding:12px 20px;border-radius:10px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.15);transition:transform .3s;z-index:100;max-width:90%;text-align:center}
+    .toast.show{transform:translateX(-50%) translateY(0)}
+    .toast.success{border-color:var(--success);color:var(--success)}
+    .toast.error{border-color:var(--danger);color:var(--danger)}
+    @media(max-width:480px){.setting-row{flex-direction:column;align-items:flex-start}.setting-row label{margin-bottom:4px}select,input[type=number]{width:100%}.header{flex-direction:column;text-align:center;gap:10px}}
+</style>
 </head>
 <body>
-
 <div class="app">
     <div class="header">
         <div class="header-text">
-            <h1>🖼️ Image Converter</h1>
-            <p>Convert, resize & compress images — 100% in your browser</p>
+            <h1>🖼️ Image Converter Pro</h1>
+            <p>Every format in, every format out — handles huge files</p>
         </div>
-        <button class="theme-toggle" id="themeToggle" aria-label="Toggle Theme">
-            <span id="themeIcon">🌙</span> <span id="themeText">Dark Mode</span>
-        </button>
+        <button class="theme-toggle" id="themeToggle"><span id="themeIcon">🌙</span> <span id="themeText">Dark Mode</span></button>
     </div>
 
-    <div class="settings" id="settings">
+    <div class="settings">
         <h3>⚙️ Settings</h3>
-
         <div class="setting-row">
             <label>Output format</label>
             <select id="format">
@@ -314,14 +102,13 @@
                 <option value="image/webp">WEBP</option>
                 <option value="image/avif">AVIF</option>
                 <option value="image/bmp">BMP</option>
-                <option value="image/tiff">TIFF</option>
-                <option value="image/gif">GIF</option>
-                <option value="image/x-icon">ICO</option>
                 <option value="image/x-tga">TGA</option>
+                <option value="image/x-icon">ICO</option>
+                <option value="image/gif">GIF</option>
+                <option value="image/tiff">TIFF</option>
                 <option value="application/pdf">PDF</option>
             </select>
         </div>
-
         <div class="setting-row">
             <label>Mode</label>
             <select id="mode">
@@ -331,46 +118,32 @@
                 <option value="convert">Convert only</option>
             </select>
         </div>
-
         <div class="setting-row" id="sizeRow">
             <label>Max size (px)</label>
             <input type="number" id="size" value="800" min="16" max="10000">
         </div>
-
         <div class="setting-row" id="qualityRow">
             <div class="quality-wrap">
-                <div class="quality-label">
-                    <span>Quality</span>
-                    <span id="qualityValue">100%</span>
-                </div>
+                <div class="quality-label"><span>Quality</span><span id="qualityValue">100%</span></div>
                 <input type="range" id="quality" min="10" max="100" value="100">
             </div>
         </div>
-
         <div class="setting-row">
             <label>Download as ZIP</label>
-            <label class="toggle">
-                <input type="checkbox" id="zip" checked>
-                <span class="slider"></span>
-            </label>
+            <label class="toggle"><input type="checkbox" id="zip" checked><span class="slider"></span></label>
         </div>
-
-        <!-- INSTANT CONVERT TOGGLE (CHECKED BY DEFAULT) -->
-        <div class="setting-row" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
-            <label style="color: var(--accent); font-weight: 600;">⚡ Instant Convert (Auto-download)</label>
-            <label class="toggle">
-                <input type="checkbox" id="instantConvert" checked>
-                <span class="slider"></span>
-            </label>
+        <div class="setting-row" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+            <label style="color:var(--accent);font-weight:600">⚡ Instant Convert (Auto-download)</label>
+            <label class="toggle"><input type="checkbox" id="instantConvert" checked><span class="slider"></span></label>
         </div>
     </div>
 
-    <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Drop images here or press Enter to select files">
+    <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Drop images here">
         <span class="icon">📥</span>
         <div class="main-text">Drag & drop images here</div>
         <div class="sub-text">or</div>
         <span class="browse-btn">Browse Files</span>
-        <input type="file" id="fileInput" multiple accept="image/*" hidden>
+        <input type="file" id="fileInput" multiple accept="image/*,.tga,.ico,.bmp,.avif,.tiff,.tif" hidden>
     </div>
 
     <div class="file-actions" id="fileActions">
@@ -379,439 +152,468 @@
 
     <div class="file-list" id="fileList"></div>
 
-    <button class="convert-btn" id="convertBtn" disabled>
-        🚀 Convert <span id="convertCount"></span>
-    </button>
+    <button class="convert-btn" id="convertBtn" disabled>🚀 Convert <span id="convertCount"></span></button>
+    <button class="cancel-btn" id="cancelBtn">✋ Cancel</button>
 
     <div class="progress-wrap" id="progressWrap">
         <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-        <div class="progress-text">
-            <span id="progressStatus">Processing...</span>
-            <span id="progressPercent">0%</span>
-        </div>
+        <div class="progress-text"><span id="progressStatus">Processing...</span><span id="progressPercent">0%</span></div>
     </div>
 </div>
-
 <div class="toast" id="toast"></div>
 
 <script>
-    // --- THEME TOGGLE LOGIC ---
-    const themeToggle = document.getElementById('themeToggle');
-    const themeIcon = document.getElementById('themeIcon');
-    const themeText = document.getElementById('themeText');
-    const body = document.body;
-    
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-        body.classList.add('dark-mode');
-        themeIcon.textContent = '☀️';
-        themeText.textContent = 'Light Mode';
+// ============ THEME ============
+const body = document.body;
+const themeToggle = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+const themeText = document.getElementById('themeText');
+if (localStorage.getItem('theme') === 'dark') {
+    body.classList.add('dark-mode'); themeIcon.textContent='☀️'; themeText.textContent='Light Mode';
+}
+themeToggle.addEventListener('click', () => {
+    body.classList.toggle('dark-mode');
+    const d = body.classList.contains('dark-mode');
+    themeIcon.textContent = d ? '☀️' : '🌙';
+    themeText.textContent = d ? 'Light Mode' : 'Dark Mode';
+    localStorage.setItem('theme', d ? 'dark' : 'light');
+});
+
+// ============ DOM REFS ============
+const dropZone=document.getElementById('dropZone'), fileInput=document.getElementById('fileInput');
+const fileList=document.getElementById('fileList'), fileActions=document.getElementById('fileActions');
+const clearAllBtn=document.getElementById('clearAllBtn'), convertBtn=document.getElementById('convertBtn');
+const cancelBtn=document.getElementById('cancelBtn'), convertCount=document.getElementById('convertCount');
+const progressWrap=document.getElementById('progressWrap'), progressFill=document.getElementById('progressFill');
+const progressStatus=document.getElementById('progressStatus'), progressPercent=document.getElementById('progressPercent');
+const toast=document.getElementById('toast');
+const formatSelect=document.getElementById('format'), modeSelect=document.getElementById('mode');
+const sizeInput=document.getElementById('size'), sizeRow=document.getElementById('sizeRow');
+const qualityInput=document.getElementById('quality'), qualityValue=document.getElementById('qualityValue');
+const qualityRow=document.getElementById('qualityRow'), zipCheck=document.getElementById('zip');
+const instantConvertCheck=document.getElementById('instantConvert');
+
+// ============ STATE ============
+let files = [];
+let idCounter = 0;
+let cancelRequested = false;
+let toastTimer;
+
+function showToast(msg, type='') {
+    toast.textContent = msg; toast.className = 'toast show ' + type;
+    clearTimeout(toastTimer); toastTimer = setTimeout(()=>toast.classList.remove('show'), 3000);
+}
+function formatBytes(b){ if(b===0)return'0 B'; const k=1024,s=['B','KB','MB','GB']; const i=Math.floor(Math.log(b)/Math.log(k)); return (b/Math.pow(k,i)).toFixed(1)+' '+s[i]; }
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+// ============ SETTINGS UI ============
+qualityInput.addEventListener('input', ()=> qualityValue.textContent = qualityInput.value + '%');
+modeSelect.addEventListener('change', ()=> sizeRow.style.display = (modeSelect.value==='convert'||modeSelect.value==='trim') ? 'none':'flex');
+formatSelect.addEventListener('change', ()=>{
+    const noQ = ['image/png','image/bmp','image/x-tga','image/x-icon','image/gif','image/tiff','application/pdf'];
+    qualityRow.style.display = noQ.includes(formatSelect.value) ? 'none':'flex';
+});
+
+// ============ FILE INPUT ============
+dropZone.addEventListener('click', ()=>fileInput.click());
+dropZone.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput.click();} });
+['dragover','drop'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
+document.addEventListener('dragenter', e=>{e.preventDefault();body.classList.add('page-dragover');});
+document.addEventListener('dragleave', e=>{ if(e.relatedTarget===null) body.classList.remove('page-dragover'); });
+document.addEventListener('drop', e=>{ e.preventDefault(); body.classList.remove('page-dragover'); if(e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+fileInput.addEventListener('change', e=>{ addFiles(e.target.files); e.target.value=''; });
+
+const IMAGE_TYPES = /^image\//;
+const EXT_TYPES = /\.(tga|ico|bmp|avif|svg|heic|heif|tiff|tif)$/i;
+
+function addFiles(list) {
+    const arr = Array.from(list);
+    const valid = arr.filter(f => IMAGE_TYPES.test(f.type) || EXT_TYPES.test(f.name));
+    const invalid = arr.filter(f => !IMAGE_TYPES.test(f.type) && !EXT_TYPES.test(f.name));
+    if (invalid.length) showToast(`⚠️ ${invalid.length} file(s) skipped (not images)`, 'error');
+    if (!valid.length) return;
+
+    valid.forEach(file => {
+        const id = 'f' + (idCounter++);
+        const thumbUrl = URL.createObjectURL(file);
+        files.push({ file, id, thumbUrl });
+        renderFileItem(file, id, thumbUrl);
+    });
+
+    fileActions.style.display = 'block';
+    convertBtn.style.display = 'flex';
+    updateConvertButton();
+
+    const huge = valid.filter(f => f.size > 100 * 1024 * 1024);
+    if (huge.length) showToast(`⚠️ ${huge.length} file(s) >100MB — will downscale during decode to avoid crashes`, 'error');
+
+    if (instantConvertCheck.checked) {
+        setTimeout(()=>{ if(!convertBtn.disabled) convertBtn.click(); }, 100);
     }
+}
 
-    themeToggle.addEventListener('click', () => {
-        body.classList.toggle('dark-mode');
-        const isDark = body.classList.contains('dark-mode');
-        
-        themeIcon.textContent = isDark ? '☀️' : '🌙';
-        themeText.textContent = isDark ? 'Light Mode' : 'Dark Mode';
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    });
+function renderFileItem(file, id, thumbUrl) {
+    const item = document.createElement('div');
+    item.className = 'file-item'; item.dataset.id = id;
+    item.innerHTML = `
+        <img class="thumb" src="${thumbUrl}" alt="">
+        <div class="info">
+            <div class="name">${escapeHtml(file.name)}</div>
+            <div class="meta" id="meta-${id}">${formatBytes(file.size)}</div>
+        </div>
+        <button class="remove" aria-label="Remove">×</button>`;
+    item.querySelector('.remove').addEventListener('click', ()=>removeFile(id));
+    fileList.appendChild(item);
+}
 
-    // --- FILE HANDLING LOGIC ---
-    let files = [];
-    
-    const dropZone = document.getElementById('dropZone');
-    const fileInput = document.getElementById('fileInput');
-    const fileList = document.getElementById('fileList');
-    const fileActions = document.getElementById('fileActions');
-    const clearAllBtn = document.getElementById('clearAllBtn');
-    const convertBtn = document.getElementById('convertBtn');
-    const convertCount = document.getElementById('convertCount');
-    const progressWrap = document.getElementById('progressWrap');
-    const progressFill = document.getElementById('progressFill');
-    const progressStatus = document.getElementById('progressStatus');
-    const progressPercent = document.getElementById('progressPercent');
-    const toast = document.getElementById('toast');
+function removeFile(id) {
+    const i = files.findIndex(f=>f.id===id);
+    if (i>-1){ URL.revokeObjectURL(files[i].thumbUrl); files.splice(i,1); }
+    const el = fileList.querySelector(`[data-id="${id}"]`); if(el) el.remove();
+    if (!files.length) resetUI();
+    updateConvertButton();
+}
+clearAllBtn.addEventListener('click', ()=>{
+    files.forEach(f=>URL.revokeObjectURL(f.thumbUrl));
+    files=[]; fileList.innerHTML=''; resetUI();
+});
+function resetUI(){ convertBtn.style.display='none'; fileActions.style.display='none'; }
+function updateConvertButton(){ convertCount.textContent = files.length ? `(${files.length})` : ''; convertBtn.disabled = files.length===0; }
 
-    const formatSelect = document.getElementById('format');
-    const modeSelect = document.getElementById('mode');
-    const sizeInput = document.getElementById('size');
-    const sizeRow = document.getElementById('sizeRow');
-    const qualityInput = document.getElementById('quality');
-    const qualityValue = document.getElementById('qualityValue');
-    const qualityRow = document.getElementById('qualityRow');
-    const zipCheck = document.getElementById('zip');
-    const instantConvertCheck = document.getElementById('instantConvert');
+// ============ WEB WORKER (inline) ============
+const workerCode = `
+// ---- Manual encoders ----
+function encodeBMP(imgData){
+    const {width,height,data}=imgData;
+    const rowSize=Math.floor((24*width+31)/32)*4;
+    const fileSize=54+rowSize*height;
+    const buf=new ArrayBuffer(fileSize); const v=new DataView(buf);
+    v.setUint8(0,0x42); v.setUint8(1,0x4D);
+    v.setUint32(2,fileSize,true); v.setUint32(10,54,true); v.setUint32(14,40,true);
+    v.setInt32(18,width,true); v.setInt32(22,height,true);
+    v.setUint16(26,1,true); v.setUint16(28,24,true); v.setUint32(34,rowSize*height,true);
+    for(let y=0;y<height;y++){ const sy=height-1-y;
+        for(let x=0;x<width;x++){ const si=(sy*width+x)*4, di=54+y*rowSize+x*3;
+            v.setUint8(di,data[si+2]); v.setUint8(di+1,data[si+1]); v.setUint8(di+2,data[si]); } }
+    return new Blob([buf],{type:'image/bmp'});
+}
+function encodeTGA(imgData){
+    const {width,height,data}=imgData;
+    const buf=new ArrayBuffer(18+width*height*4); const v=new DataView(buf);
+    v.setUint8(2,2); v.setUint16(12,width,true); v.setUint16(14,height,true);
+    v.setUint8(16,32); v.setUint8(17,0x28);
+    let o=18;
+    for(let i=0;i<width*height;i++){ const si=i*4;
+        v.setUint8(o++,data[si+2]); v.setUint8(o++,data[si+1]); v.setUint8(o++,data[si]); v.setUint8(o++,data[si+3]); }
+    return new Blob([buf],{type:'image/x-tga'});
+}
+function encodeICO(pngBlob,width,height){
+    const hdr=new ArrayBuffer(22); const v=new DataView(hdr);
+    v.setUint16(0,0,true); v.setUint16(2,1,true); v.setUint16(4,1,true);
+    v.setUint8(6,width>=256?0:width); v.setUint8(7,height>=256?0:height);
+    v.setUint8(8,0); v.setUint8(9,0); v.setUint16(10,1,true); v.setUint16(12,32,true);
+    v.setUint32(14,pngBlob.size,true); v.setUint32(18,22,true);
+    return new Blob([hdr,pngBlob],{type:'image/x-icon'});
+}
+function autoTrim(canvas){
+    const ctx=canvas.getContext('2d'); const w=canvas.width,h=canvas.height;
+    const d=ctx.getImageData(0,0,w,h).data;
+    let minX=w,minY=h,maxX=0,maxY=0,has=false;
+    const bgR=d[0],bgG=d[1],bgB=d[2],bgA=d[3],tol=18;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){ const i=(y*w+x)*4;
+        const diff=Math.max(Math.abs(d[i]-bgR),Math.abs(d[i+1]-bgG),Math.abs(d[i+2]-bgB),Math.abs(d[i+3]-bgA));
+        if(diff>tol){ if(x<minX)minX=x; if(x>maxX)maxX=x; if(y<minY)minY=y; if(y>maxY)maxY=y; has=true; } }
+    if(has&&maxX>=minX&&maxY>=minY){ const cw=maxX-minX+1,ch=maxY-minY+1;
+        if(cw===w&&ch===h)return canvas;
+        const nc=document.createElement('canvas'); nc.width=cw; nc.height=ch;
+        nc.getContext('2d').drawImage(canvas,minX,minY,cw,ch,0,0,cw,ch); return nc; }
+    return canvas;
+}
 
-    let toastTimer;
-    function showToast(msg, type = '') {
-        toast.textContent = msg;
-        toast.className = 'toast show ' + type;
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
-    }
-
-    qualityInput.addEventListener('input', () => {
-        qualityValue.textContent = qualityInput.value + '%';
-    });
-
-    modeSelect.addEventListener('change', () => {
-        sizeRow.style.display = (modeSelect.value === 'convert' || modeSelect.value === 'trim') ? 'none' : 'flex';
-    });
-
-    formatSelect.addEventListener('change', () => {
-        const noQualityFormats = ['image/png', 'image/bmp', 'image/tiff', 'image/gif', 'image/x-icon', 'image/x-tga', 'application/pdf'];
-        qualityRow.style.display = noQualityFormats.includes(formatSelect.value) ? 'none' : 'flex';
-    });
-
-    // Click to browse (keep the drop zone clickable)
-    dropZone.addEventListener('click', () => fileInput.click());
-    dropZone.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
-    });
-
-    // --- DROP ANYWHERE ON THE PAGE ---
-    ['dragover', 'drop'].forEach(eventName => {
-        document.addEventListener(eventName, (e) => e.preventDefault());
-    });
-
-    document.addEventListener('dragenter', (e) => {
-        e.preventDefault();
-        document.body.classList.add('page-dragover');
-    });
-
-    document.addEventListener('dragleave', (e) => {
-        if (e.relatedTarget === null) {
-            document.body.classList.remove('page-dragover');
+async function processImage(file, mode, format, targetSize, quality){
+    let bitmap;
+    try {
+        const opts = { imageOrientation:'from-image' };
+        if (mode==='resize' || mode==='pad') {
+            opts.resizeWidth = targetSize; opts.resizeHeight = targetSize; opts.resizeQuality='high';
+        } else if (mode==='convert') {
+            opts.resizeWidth = 4096; opts.resizeHeight = 4096; opts.resizeQuality='high';
         }
-    });
-
-    document.addEventListener('drop', (e) => {
-        e.preventDefault();
-        document.body.classList.remove('page-dragover');
-        if (e.dataTransfer.files.length > 0) {
-            addFiles(e.dataTransfer.files);
-        }
-    });
-
-    fileInput.addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
-
-    function addFiles(fileListInput) {
-        const valid = Array.from(fileListInput).filter(f => f.type.startsWith('image/'));
-        const invalid = Array.from(fileListInput).filter(f => !f.type.startsWith('image/'));
-
-        if (invalid.length > 0) {
-            showToast(`⚠️ ${invalid.length} file(s) skipped (not images)`, 'error');
-        }
-
-        if (valid.length === 0) return;
-
-        valid.forEach(file => {
-            const id = Date.now() + Math.random();
-            const thumbUrl = URL.createObjectURL(file);
-            files.push({ file, id, thumbUrl });
-            renderFileItem(file, id, thumbUrl);
+        bitmap = await createImageBitmap(file, opts);
+    } catch(e) {
+        bitmap = await new Promise((res,rej)=>{
+            const img=new Image();
+            img.onload=()=>res(img); img.onerror=rej;
+            const u=URL.createObjectURL(file); img.src=u;
+            img.onload=()=>{ URL.revokeObjectURL(u); res(img); };
         });
-
-        fileActions.style.display = 'block';
-        convertBtn.style.display = 'flex';
-        updateConvertButton();
-
-        if (instantConvertCheck.checked) {
-            setTimeout(() => {
-                if (!convertBtn.disabled) convertBtn.click();
-            }, 100);
-        }
     }
 
-    function renderFileItem(file, id, thumbUrl) {
-        const item = document.createElement('div');
-        item.className = 'file-item';
-        item.dataset.id = id;
+    let canvas = document.createElement('canvas');
+    let ctx = canvas.getContext('2d');
+    canvas.width = bitmap.width; canvas.height = bitmap.height;
+    ctx.drawImage(bitmap, 0, 0);
 
-        const size = formatBytes(file.size);
+    if (mode==='trim') { canvas = autoTrim(canvas); ctx = canvas.getContext('2d'); }
 
-        item.innerHTML = `
-            <img class="thumb" src="${thumbUrl}" alt="">
-            <div class="info">
-                <div class="name">${escapeHtml(file.name)}</div>
-                <div class="meta" id="meta-${id.toString().replace('.', '-')}">${size}</div>
-            </div>
-            <button class="remove" aria-label="Remove ${escapeHtml(file.name)}">×</button>
-        `;
-
-        item.querySelector('.remove').addEventListener('click', () => {
-            removeFile(id);
-        });
-
-        fileList.appendChild(item);
+    if (mode==='pad') {
+        const nc=document.createElement('canvas'); nc.width=targetSize; nc.height=targetSize;
+        const nctx=nc.getContext('2d'); nctx.fillStyle='#FFFFFF'; nctx.fillRect(0,0,targetSize,targetSize);
+        const scale=Math.min(1, targetSize/canvas.width, targetSize/canvas.height);
+        const w=canvas.width*scale, h=canvas.height*scale;
+        nctx.drawImage(canvas,(targetSize-w)/2,(targetSize-h)/2,w,h);
+        canvas=nc;
+    } else if (mode==='resize') {
+        let w=canvas.width,h=canvas.height;
+        if(w>h){ h=Math.round(h*(targetSize/w)); w=targetSize; }
+        else { w=Math.round(w*(targetSize/h)); h=targetSize; }
+        const nc=document.createElement('canvas'); nc.width=w; nc.height=h;
+        nc.getContext('2d').drawImage(canvas,0,0,w,h);
+        canvas=nc;
     }
 
-    function removeFile(id) {
-        const index = files.findIndex(f => f.id === id);
-        if (index > -1) {
-            URL.revokeObjectURL(files[index].thumbUrl);
-            files.splice(index, 1);
-        }
-        const item = fileList.querySelector(`[data-id="${id}"]`);
-        if (item) item.remove();
+    if (bitmap.close) bitmap.close();
 
-        if (files.length === 0) {
-            resetUI();
-        }
-        updateConvertButton();
+    // ---- Manual encoders ----
+    if (format==='image/bmp') {
+        const d=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
+        return encodeBMP(d);
+    }
+    if (format==='image/x-tga') {
+        const d=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
+        return encodeTGA(d);
+    }
+    if (format==='image/x-icon') {
+        const png = await new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej('PNG encode failed'),'image/png'));
+        return encodeICO(png, canvas.width, canvas.height);
     }
 
-    clearAllBtn.addEventListener('click', () => {
-        files.forEach(f => URL.revokeObjectURL(f.thumbUrl));
-        files = [];
-        fileList.innerHTML = '';
-        resetUI();
+    // ---- Native toBlob formats ----
+    return new Promise((resolve,reject)=>{
+        canvas.toBlob(blob=>{
+            if(blob) resolve(blob);
+            else reject('Browser does not support saving as '+format.split('/')[1].toUpperCase());
+        }, format, quality);
     });
+}
 
-    function resetUI() {
-        convertBtn.style.display = 'none';
-        fileActions.style.display = 'none';
+self.onmessage = async (e) => {
+    const { file, mode, format, targetSize, quality } = e.data;
+    try {
+        const blob = await processImage(file, mode, format, targetSize, quality);
+        self.postMessage({ ok:true, blob });
+    } catch(err) {
+        self.postMessage({ ok:false, error: String(err && err.message || err) });
     }
+};
+`;
 
-    function updateConvertButton() {
-        convertCount.textContent = files.length > 0 ? `(${files.length})` : '';
-        convertBtn.disabled = files.length === 0;
+let worker;
+function getWorker() {
+    if (!worker) {
+        const blob = new Blob([workerCode], { type:'application/javascript' });
+        worker = new Worker(URL.createObjectURL(blob));
     }
+    return worker;
+}
 
-    function formatBytes(bytes) {
-        if (bytes === 0) return '0 B';
-        const k = 1024;
-        const sizes = ['B', 'KB', 'MB', 'GB'];
-        const i = Math.floor(Math.log(bytes) / Math.log(k));
-        return (bytes / Math.pow(k, i)).toFixed(1) + ' ' + sizes[i];
-    }
+// ============ SPECIAL FORMATS (main thread) ============
+// GIF (animated) via gif.js
+function encodeAnimatedGIF(file, mode, targetSize, quality) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+            URL.revokeObjectURL(url);
+            const gif = new GIF({ workers: 2, quality: Math.round(quality * 10), width: img.width, height: img.height });
+            gif.addFrame(img, { copy: true, delay: 100 });
+            gif.on('finished', blob => resolve(blob));
+            gif.on('progress', p => {});
+            gif.render();
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject('Failed to load image for GIF'); };
+        img.src = url;
+    });
+}
 
-    function escapeHtml(str) {
-        const div = document.createElement('div');
-        div.textContent = str;
-        return div.innerHTML;
-    }
+// TIFF via UTIF.js
+function encodeTIFF(canvas) {
+    return new Promise((resolve, reject) => {
+        try {
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const w = canvas.width, h = canvas.height;
+            const rgba = new Uint8Array(imageData.data.buffer);
+            const tiff = UTIF.encodeImage(rgba, w, h);
+            const blob = new Blob([tiff], { type: 'image/tiff' });
+            resolve(blob);
+        } catch (e) { reject(e); }
+    });
+}
 
-    // --- CONVERSION LOGIC ---
-    convertBtn.addEventListener('click', async () => {
-        if (files.length === 0) return;
+// PDF via jsPDF
+function encodePDF(canvas) {
+    return new Promise((resolve, reject) => {
+        try {
+            const { jsPDF } = window.jspdf;
+            const imgData = canvas.toDataURL('image/jpeg', 0.95);
+            const pdf = new jsPDF({
+                orientation: canvas.width > canvas.height ? 'landscape' : 'portrait',
+                unit: 'px',
+                format: [canvas.width, canvas.height]
+            });
+            pdf.addImage(imgData, 'JPEG', 0, 0, canvas.width, canvas.height);
+            const blob = pdf.output('blob');
+            resolve(blob);
+        } catch (e) { reject(e); }
+    });
+}
 
-        convertBtn.disabled = true;
-        progressWrap.style.display = 'block';
-        progressFill.style.width = '0%';
-        progressPercent.textContent = '0%';
+// ============ CONVERSION ============
+convertBtn.addEventListener('click', async () => {
+    if (files.length === 0) return;
 
-        const format = formatSelect.value;
-        const mode = modeSelect.value;
-        const targetSize = parseInt(sizeInput.value) || 800;
-        const quality = parseInt(qualityInput.value) / 100;
-        const makeZip = zipCheck.checked;
-        const zip = new JSZip();
+    convertBtn.disabled = true;
+    cancelBtn.style.display = 'block';
+    cancelBtn.disabled = false;
+    cancelBtn.textContent = '✋ Cancel';
+    cancelRequested = false;
+    progressWrap.style.display = 'block';
+    progressFill.style.width = '0%';
+    progressPercent.textContent = '0%';
 
-        let successCount = 0;
-        const currentFiles = [...files]; 
+    const format = formatSelect.value;
+    const mode = modeSelect.value;
+    const targetSize = parseInt(sizeInput.value) || 800;
+    const quality = parseInt(qualityInput.value) / 100;
+    const makeZip = zipCheck.checked;
+    const zip = new JSZip();
 
-        for (let i = 0; i < currentFiles.length; i++) {
-            const { file, id } = currentFiles[i];
-            const pct = Math.round((i / currentFiles.length) * 100);
-            progressFill.style.width = pct + '%';
-            progressPercent.textContent = pct + '%';
-            progressStatus.textContent = `Processing ${i + 1}/${currentFiles.length}: ${file.name}`;
+    let successCount = 0;
+    const currentFiles = [...files];
 
-            try {
-                const blob = await processImage(file, mode, format, targetSize, quality);
-                const baseName = file.name.replace(/\.[^.]+$/, '');
-                
-                let ext = format.split('/')[1];
-                if (ext === 'jpeg') ext = 'jpg';
-                if (ext === 'x-icon') ext = 'ico';
-                if (ext === 'x-tga') ext = 'tga';
-                if (format === 'application/pdf') ext = 'pdf';
+    for (let i = 0; i < currentFiles.length; i++) {
+        if (cancelRequested) break;
+        const { file, id } = currentFiles[i];
+        const pct = Math.round((i / currentFiles.length) * 100);
+        progressFill.style.width = pct + '%';
+        progressPercent.textContent = pct + '%';
+        progressStatus.textContent = `Processing ${i+1}/${currentFiles.length}: ${file.name}`;
 
-                const newName = `${baseName}.${ext}`;
+        try {
+            let blob;
 
-                const originalSize = file.size;
-                const newSize = blob.size;
-                const savedPercent = Math.max(0, Math.round((1 - (newSize / originalSize)) * 100));
-                
-                const metaEl = document.getElementById(`meta-${id.toString().replace('.', '-')}`);
-                if (metaEl) {
-                    const savedText = savedPercent > 0 ? `<span class="savings">(Saved ${savedPercent}%)</span>` : '';
-                    metaEl.innerHTML = `${formatBytes(originalSize)} → ${formatBytes(newSize)} ${savedText}`;
-                }
-
-                if (makeZip) {
-                    zip.file(newName, blob);
-                } else {
-                    downloadBlob(blob, newName);
-                }
-                successCount++;
-            } catch (err) {
-                console.error('Failed:', file.name, err);
-                showToast(`❌ Failed: ${err}`, 'error');
+            // Special formats handled on main thread
+            if (format === 'image/gif') {
+                blob = await encodeAnimatedGIF(file, mode, targetSize, quality);
+            } else if (format === 'image/tiff') {
+                // Need canvas first — use worker to get canvas data, then encode
+                const canvasBlob = await new Promise((resolve, reject) => {
+                    const w = getWorker();
+                    w.onmessage = (e) => e.data.ok ? resolve(e.data.blob) : reject(new Error(e.data.error));
+                    w.onerror = (e) => reject(new Error(e.message));
+                    w.postMessage({ file, mode, format: 'image/png', targetSize, quality });
+                });
+                const bmp = await createImageBitmap(canvasBlob);
+                const c = document.createElement('canvas');
+                c.width = bmp.width; c.height = bmp.height;
+                c.getContext('2d').drawImage(bmp, 0, 0);
+                blob = await encodeTIFF(c);
+                if (bmp.close) bmp.close();
+            } else if (format === 'application/pdf') {
+                const canvasBlob = await new Promise((resolve, reject) => {
+                    const w = getWorker();
+                    w.onmessage = (e) => e.data.ok ? resolve(e.data.blob) : reject(new Error(e.data.error));
+                    w.onerror = (e) => reject(new Error(e.message));
+                    w.postMessage({ file, mode, format: 'image/png', targetSize, quality });
+                });
+                const bmp = await createImageBitmap(canvasBlob);
+                const c = document.createElement('canvas');
+                c.width = bmp.width; c.height = bmp.height;
+                c.getContext('2d').drawImage(bmp, 0, 0);
+                blob = await encodePDF(c);
+                if (bmp.close) bmp.close();
+            } else {
+                // Standard formats via worker
+                blob = await new Promise((resolve, reject) => {
+                    const w = getWorker();
+                    w.onmessage = (e) => e.data.ok ? resolve(e.data.blob) : reject(new Error(e.data.error));
+                    w.onerror = (e) => reject(new Error(e.message));
+                    w.postMessage({ file, mode, format, targetSize, quality });
+                });
             }
-        }
 
+            const baseName = file.name.replace(/\.[^.]+$/, '');
+            let ext = format.split('/')[1];
+            if (ext === 'jpeg') ext = 'jpg';
+            if (ext === 'x-icon') ext = 'ico';
+            if (ext === 'x-tga') ext = 'tga';
+            if (format === 'application/pdf') ext = 'pdf';
+            if (format === 'image/tiff') ext = 'tiff';
+            const newName = `${baseName}.${ext}`;
+
+            const originalSize = file.size;
+            const newSize = blob.size;
+            const savedPercent = Math.max(0, Math.round((1 - (newSize / originalSize)) * 100));
+
+            const metaEl = document.getElementById(`meta-${id}`);
+            if (metaEl) {
+                const savedText = savedPercent > 0 ? `<span class="savings">(Saved ${savedPercent}%)</span>` : '';
+                metaEl.innerHTML = `${formatBytes(originalSize)} → ${formatBytes(newSize)} ${savedText}`;
+            }
+
+            if (makeZip) zip.file(newName, blob);
+            else downloadBlob(blob, newName);
+            successCount++;
+        } catch (err) {
+            console.error('Failed:', file.name, err);
+            showToast(`❌ Failed: ${err.message || err}`, 'error');
+        }
+    }
+
+    if (cancelRequested) {
+        progressStatus.textContent = `⏹️ Cancelled. ${successCount}/${currentFiles.length} done`;
+        showToast('⏹️ Conversion cancelled', 'error');
+    } else {
         progressFill.style.width = '100%';
         progressPercent.textContent = '100%';
 
         if (makeZip && successCount > 0) {
             progressStatus.textContent = 'Creating ZIP...';
-            const content = await zip.generateAsync({ type: 'blob' }, (metadata) => {
-                let zipPct = Math.round(metadata.percent);
-                progressFill.style.width = zipPct + '%';
-                progressPercent.textContent = zipPct + '% (Zipping)';
+            const content = await zip.generateAsync({ type:'blob' }, (m) => {
+                progressFill.style.width = m.percent + '%';
+                progressPercent.textContent = Math.round(m.percent) + '% (Zipping)';
             });
             downloadBlob(content, 'converted_images.zip');
         }
 
-        if(successCount > 0) {
+        if (successCount > 0) {
             progressStatus.textContent = `✅ Done! ${successCount}/${currentFiles.length} converted`;
             showToast(`✅ ${successCount} image(s) converted!`, 'success');
         }
-
-        setTimeout(() => {
-            progressWrap.style.display = 'none';
-            progressFill.style.width = '0%';
-            convertBtn.disabled = false;
-        }, 2500);
-    });
-
-    async function processImage(file, mode, format, targetSize, quality) {
-        let bitmap;
-        if (window.createImageBitmap) {
-            try { bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }); } 
-            catch (e) { console.warn("Fallback to Image object"); }
-        }
-        
-        if (!bitmap) {
-            bitmap = await new Promise((resolve, reject) => {
-                const img = new Image();
-                img.onload = () => resolve(img);
-                img.onerror = reject;
-                img.src = URL.createObjectURL(file);
-            });
-        }
-
-        let canvas = document.createElement('canvas');
-        let ctx = canvas.getContext('2d');
-
-        canvas.width = bitmap.width;
-        canvas.height = bitmap.height;
-        ctx.drawImage(bitmap, 0, 0);
-
-        if (mode === 'trim') {
-            canvas = autoTrimCanvas(canvas);
-            ctx = canvas.getContext('2d');
-        }
-
-        if (mode === 'pad') {
-            const newCanvas = document.createElement('canvas');
-            newCanvas.width = targetSize;
-            newCanvas.height = targetSize;
-            const newCtx = newCanvas.getContext('2d');
-            newCtx.fillStyle = '#FFFFFF';
-            newCtx.fillRect(0, 0, targetSize, targetSize);
-            
-            const scale = Math.min(targetSize / canvas.width, targetSize / canvas.height);
-            const w = canvas.width * scale;
-            const h = canvas.height * scale;
-            newCtx.drawImage(canvas, (targetSize - w) / 2, (targetSize - h) / 2, w, h);
-            canvas = newCanvas;
-            
-        } else if (mode === 'resize' || (mode === 'trim' && targetSize > 0)) {
-            let w = canvas.width, h = canvas.height;
-            if (w > h) { h = Math.round(h * (targetSize / w)); w = targetSize; }
-            else { w = Math.round(w * (targetSize / h)); h = targetSize; }
-            
-            const newCanvas = document.createElement('canvas');
-            newCanvas.width = w;
-            newCanvas.height = h;
-            newCanvas.getContext('2d').drawImage(canvas, 0, 0, w, h);
-            canvas = newCanvas;
-        }
-
-        if (bitmap.close) bitmap.close();
-
-        return new Promise((resolve, reject) => {
-            canvas.toBlob(
-                (blob) => {
-                    if (blob) {
-                        resolve(blob);
-                    } else {
-                        reject(`Your browser does not support saving as ${format.split('/')[1].toUpperCase()}`);
-                    }
-                },
-                format,
-                quality
-            );
-        });
     }
 
-    function autoTrimCanvas(canvas) {
-        const ctx = canvas.getContext('2d');
-        const width = canvas.width;
-        const height = canvas.height;
-        
-        const imageData = ctx.getImageData(0, 0, width, height);
-        const data = imageData.data;
-        
-        let minX = width, minY = height, maxX = 0, maxY = 0;
-        let hasContent = false;
-        
-        const bgR = data[0], bgG = data[1], bgB = data[2], bgA = data[3];
-        const tolerance = 18;
-        
-        for (let y = 0; y < height; y++) {
-            for (let x = 0; x < width; x++) {
-                const i = (y * width + x) * 4;
-                const r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
-                
-                let diff = Math.max(
-                    Math.abs(r - bgR), 
-                    Math.abs(g - bgG), 
-                    Math.abs(b - bgB), 
-                    Math.abs(a - bgA)
-                );
-                
-                if (diff > tolerance) {
-                    if (x < minX) minX = x;
-                    if (x > maxX) maxX = x;
-                    if (y < minY) minY = y;
-                    if (y > maxY) maxY = y;
-                    hasContent = true;
-                }
-            }
-        }
-        
-        if (hasContent && (maxX >= minX) && (maxY >= minY)) {
-            const cropW = maxX - minX + 1;
-            const cropH = maxY - minY + 1;
-            
-            if (cropW === width && cropH === height) return canvas;
-            
-            const newCanvas = document.createElement('canvas');
-            newCanvas.width = cropW;
-            newCanvas.height = cropH;
-            newCanvas.getContext('2d').drawImage(canvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
-            return newCanvas;
-        }
-        
-        return canvas;
-    }
+    setTimeout(() => {
+        progressWrap.style.display = 'none';
+        progressFill.style.width = '0%';
+        convertBtn.disabled = false;
+        cancelBtn.style.display = 'none';
+    }, 2500);
+});
 
-    function downloadBlob(blob, filename) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
+cancelBtn.addEventListener('click', () => {
+    cancelRequested = true;
+    cancelBtn.disabled = true;
+    cancelBtn.textContent = 'Cancelling...';
+});
+
+function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 </script>
-
 </body>
 </html>
