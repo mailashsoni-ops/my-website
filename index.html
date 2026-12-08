@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Sample Website</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    line-height: 1.6;
+  }
+
+  header {
+    position: sticky; top: 0;
+    background: rgba(15, 23, 42, 0.9);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #1e293b;
+    padding: 16px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  header h1 { font-size: 18px; color: #38bdf8; letter-spacing: 1px; }
+
+  nav a {
+    color: #cbd5e1; text-decoration: none;
+    margin-left: 20px; font-size: 15px; transition: color .2s;
+  }
+  nav a:hover { color: #38bdf8; }
+
+  .hero {
+    text-align: center;
+    padding: 100px 24px 80px;
+  }
+  .hero h2 { font-size: clamp(28px, 6vw, 52px); margin-bottom: 16px; }
+  .hero h2 span { color: #38bdf8; }
+  .hero p {
+    max-width: 600px; margin: 0 auto 32px;
+    color: #94a3b8; font-size: 18px;
+  }
+
+  .btn {
+    display: inline-block;
+    background: #38bdf8; color: #0f172a;
+    padding: 12px 28px; border-radius: 999px;
+    font-weight: 600; text-decoration: none;
+    border: none; cursor: pointer;
+    transition: transform .15s, box-shadow .2s;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(56, 189, 248, .35);
+  }
+
+  section { padding: 70px 24px; max-width: 1000px; margin: 0 auto; }
+  section h3 {
+    font-size: 26px; margin-bottom: 32px; text-align: center;
+    color: #f1f5f9;
+  }
+
+  .cards {
+    display: grid; gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  .card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 24px;
+    transition: transform .2s, border-color .2s;
+  }
+  .card:hover { transform: translateY(-4px); border-color: #38bdf8; }
+  .card h4 { color: #38bdf8; margin-bottom: 8px; }
+  .card p { color: #94a3b8; font-size: 15px; }
+
+  #contact { text-align: center; }
+  #contact p { color: #94a3b8; margin-bottom: 24px; }
+
+  footer {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+    font-size: 14px;
+    border-top: 1px solid #1e293b;
+  }
+
+  /* Smooth scroll */
+  html { scroll-behavior: smooth; }
+</style>
+</head>
+<body>
+
+  <header>
+    <h1>MY SITE</h1>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h2>Hello, I'm <span id="typed"></span></h2>
+    <p>A simple, fast, responsive website template — ready to deploy on GitHub Pages.</p>
+    <a href="#contact" class="btn">Get in Touch</a>
+  </div>
+
+  <section id="about">
+    <h3>About</h3>
+    <p style="text-align:center; max-width:650px; margin:0 auto; color:#94a3b8;">
+      This is a sample site built with pure HTML, CSS, and JavaScript — no frameworks,
+      no build tools. Edit the text, colors, and links to make it yours.
+    </p>
+  </section>
+
+  <section id="projects">
+    <h3>Projects</h3>
+    <div class="cards">
+      <div class="card">
+        <h4>Project One</h4>
+        <p>A short description of what this project does and why it's cool.</p>
+      </div>
+      <div class="card">
+        <h4>Project Two</h4>
+        <p>Add a link, a screenshot, or a demo. Replace this text anytime.</p>
+      </div>
+      <div class="card">
+        <h4>Project Three</h4>
+        <p>Built with HTML, CSS, and JavaScript. Fully responsive and lightweight.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h3>Contact</h3>
+    <p>Want to reach out? Click the button below.</p>
+    <a href="mailto:you@example.com" class="btn">Email Me</a>
+  </section>
+
+  <footer>
+    © <span id="year"></span> My Site — Built with HTML, CSS &amp; JS
+  </footer>
+
+  <script>
+    // Auto year in footer
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Simple typing effect in hero
+    const words = ["a Developer", "a Designer", "a Creator"];
+    const el = document.getElementById("typed");
+    let w = 0, c = 0, deleting = false;
+
+    function type() {
+      const word = words[w];
+      el.textContent = deleting
+        ? word.substring(0, c--)
+        : word.substring(0, c++);
+
+      let delay = deleting ? 50 : 100;
+
+      if (!deleting && c === word.length + 1) {
+        deleting = true;
+        delay = 1200;
+      } else if (deleting && c === 0) {
+        deleting = false;
+        w = (w + 1) % words.length;
+        delay = 300;
+      }
+      setTimeout(type, delay);
+    }
+    type();
+  </script>
+
+</body>
+</html>
