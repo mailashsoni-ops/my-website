@@ -290,3 +290,528 @@
         }
     </style>
 </head>
+<body>
+
+<div class="app">
+    <div class="header">
+        <div class="header-text">
+            <h1>🖼️ Image Converter</h1>
+            <p>Convert, resize & compress images — 100% in your browser</p>
+        </div>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle Theme">
+            <span id="themeIcon">🌙</span> <span id="themeText">Dark Mode</span>
+        </button>
+    </div>
+
+    <div class="settings" id="settings">
+        <h3>⚙️ Settings</h3>
+
+        <div class="setting-row">
+            <label>Output format</label>
+            <select id="format">
+                <option value="image/jpeg">JPG</option>
+                <option value="image/png">PNG</option>
+                <option value="image/webp">WEBP</option>
+                <option value="image/avif">AVIF</option>
+                <option value="image/bmp">BMP</option>
+                <option value="image/tiff">TIFF</option>
+                <option value="image/gif">GIF</option>
+                <option value="image/x-icon">ICO</option>
+                <option value="image/x-tga">TGA</option>
+                <option value="application/pdf">PDF</option>
+            </select>
+        </div>
+
+        <div class="setting-row">
+            <label>Mode</label>
+            <select id="mode">
+                <option value="resize">Resize (keep ratio)</option>
+                <option value="pad">Square (white padding)</option>
+                <option value="trim">Auto Trim (Crop Background)</option>
+                <option value="convert">Convert only</option>
+            </select>
+        </div>
+
+        <div class="setting-row" id="sizeRow">
+            <label>Max size (px)</label>
+            <input type="number" id="size" value="800" min="16" max="10000">
+        </div>
+
+        <div class="setting-row" id="qualityRow">
+            <div class="quality-wrap">
+                <div class="quality-label">
+                    <span>Quality</span>
+                    <span id="qualityValue">100%</span>
+                </div>
+                <input type="range" id="quality" min="10" max="100" value="100">
+            </div>
+        </div>
+
+        <div class="setting-row">
+            <label>Download as ZIP</label>
+            <label class="toggle">
+                <input type="checkbox" id="zip" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <!-- INSTANT CONVERT TOGGLE (CHECKED BY DEFAULT) -->
+        <div class="setting-row" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+            <label style="color: var(--accent); font-weight: 600;">⚡ Instant Convert (Auto-download)</label>
+            <label class="toggle">
+                <input type="checkbox" id="instantConvert" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Drop images here or press Enter to select files">
+        <span class="icon">📥</span>
+        <div class="main-text">Drag & drop images here</div>
+        <div class="sub-text">or</div>
+        <span class="browse-btn">Browse Files</span>
+        <input type="file" id="fileInput" multiple accept="image/*" hidden>
+    </div>
+
+    <div class="file-actions" id="fileActions">
+        <button class="clear-btn" id="clearAllBtn">🗑️ Clear All Files</button>
+    </div>
+
+    <div class="file-list" id="fileList"></div>
+
+    <button class="convert-btn" id="convertBtn" disabled>
+        🚀 Convert <span id="convertCount"></span>
+    </button>
+
+    <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-text">
+            <span id="progressStatus">Processing...</span>
+            <span id="progressPercent">0%</span>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    // --- THEME TOGGLE LOGIC ---
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
+    const body = document.body;
+    
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        body.classList.add('dark-mode');
+        themeIcon.textContent = '☀️';
+        themeText.textContent = 'Light Mode';
+    }
+
+    themeToggle.addEventListener('click', () => {
+        body.classList.toggle('dark-mode');
+        const isDark = body.classList.contains('dark-mode');
+        
+        themeIcon.textContent = isDark ? '☀️' : '🌙';
+        themeText.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    });
+
+    // --- FILE HANDLING LOGIC ---
+    let files = [];
+    
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    const fileActions = document.getElementById('fileActions');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const convertBtn = document.getElementById('convertBtn');
+    const convertCount = document.getElementById('convertCount');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressFill = document.getElementById('progressFill');
+    const progressStatus = document.getElementById('progressStatus');
+    const progressPercent = document.getElementById('progressPercent');
+    const toast = document.getElementById('toast');
+
+    const formatSelect = document.getElementById('format');
+    const modeSelect = document.getElementById('mode');
+    const sizeInput = document.getElementById('size');
+    const sizeRow = document.getElementById('sizeRow');
+    const qualityInput = document.getElementById('quality');
+    const qualityValue = document.getElementById('qualityValue');
+    const qualityRow = document.getElementById('qualityRow');
+    const zipCheck = document.getElementById('zip');
+    const instantConvertCheck = document.getElementById('instantConvert');
+
+    let toastTimer;
+    function showToast(msg, type = '') {
+        toast.textContent = msg;
+        toast.className = 'toast show ' + type;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    qualityInput.addEventListener('input', () => {
+        qualityValue.textContent = qualityInput.value + '%';
+    });
+
+    modeSelect.addEventListener('change', () => {
+        sizeRow.style.display = (modeSelect.value === 'convert' || modeSelect.value === 'trim') ? 'none' : 'flex';
+    });
+
+    formatSelect.addEventListener('change', () => {
+        const noQualityFormats = ['image/png', 'image/bmp', 'image/tiff', 'image/gif', 'image/x-icon', 'image/x-tga', 'application/pdf'];
+        qualityRow.style.display = noQualityFormats.includes(formatSelect.value) ? 'none' : 'flex';
+    });
+
+    // Click to browse (keep the drop zone clickable)
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+    });
+
+    // --- DROP ANYWHERE ON THE PAGE ---
+    ['dragover', 'drop'].forEach(eventName => {
+        document.addEventListener(eventName, (e) => e.preventDefault());
+    });
+
+    document.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        document.body.classList.add('page-dragover');
+    });
+
+    document.addEventListener('dragleave', (e) => {
+        if (e.relatedTarget === null) {
+            document.body.classList.remove('page-dragover');
+        }
+    });
+
+    document.addEventListener('drop', (e) => {
+        e.preventDefault();
+        document.body.classList.remove('page-dragover');
+        if (e.dataTransfer.files.length > 0) {
+            addFiles(e.dataTransfer.files);
+        }
+    });
+
+    fileInput.addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+
+    function addFiles(fileListInput) {
+        const valid = Array.from(fileListInput).filter(f => f.type.startsWith('image/'));
+        const invalid = Array.from(fileListInput).filter(f => !f.type.startsWith('image/'));
+
+        if (invalid.length > 0) {
+            showToast(`⚠️ ${invalid.length} file(s) skipped (not images)`, 'error');
+        }
+
+        if (valid.length === 0) return;
+
+        valid.forEach(file => {
+            const id = Date.now() + Math.random();
+            const thumbUrl = URL.createObjectURL(file);
+            files.push({ file, id, thumbUrl });
+            renderFileItem(file, id, thumbUrl);
+        });
+
+        fileActions.style.display = 'block';
+        convertBtn.style.display = 'flex';
+        updateConvertButton();
+
+        if (instantConvertCheck.checked) {
+            setTimeout(() => {
+                if (!convertBtn.disabled) convertBtn.click();
+            }, 100);
+        }
+    }
+
+    function renderFileItem(file, id, thumbUrl) {
+        const item = document.createElement('div');
+        item.className = 'file-item';
+        item.dataset.id = id;
+
+        const size = formatBytes(file.size);
+
+        item.innerHTML = `
+            <img class="thumb" src="${thumbUrl}" alt="">
+            <div class="info">
+                <div class="name">${escapeHtml(file.name)}</div>
+                <div class="meta" id="meta-${id.toString().replace('.', '-')}">${size}</div>
+            </div>
+            <button class="remove" aria-label="Remove ${escapeHtml(file.name)}">×</button>
+        `;
+
+        item.querySelector('.remove').addEventListener('click', () => {
+            removeFile(id);
+        });
+
+        fileList.appendChild(item);
+    }
+
+    function removeFile(id) {
+        const index = files.findIndex(f => f.id === id);
+        if (index > -1) {
+            URL.revokeObjectURL(files[index].thumbUrl);
+            files.splice(index, 1);
+        }
+        const item = fileList.querySelector(`[data-id="${id}"]`);
+        if (item) item.remove();
+
+        if (files.length === 0) {
+            resetUI();
+        }
+        updateConvertButton();
+    }
+
+    clearAllBtn.addEventListener('click', () => {
+        files.forEach(f => URL.revokeObjectURL(f.thumbUrl));
+        files = [];
+        fileList.innerHTML = '';
+        resetUI();
+    });
+
+    function resetUI() {
+        convertBtn.style.display = 'none';
+        fileActions.style.display = 'none';
+    }
+
+    function updateConvertButton() {
+        convertCount.textContent = files.length > 0 ? `(${files.length})` : '';
+        convertBtn.disabled = files.length === 0;
+    }
+
+    function formatBytes(bytes) {
+        if (bytes === 0) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return (bytes / Math.pow(k, i)).toFixed(1) + ' ' + sizes[i];
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    // --- CONVERSION LOGIC ---
+    convertBtn.addEventListener('click', async () => {
+        if (files.length === 0) return;
+
+        convertBtn.disabled = true;
+        progressWrap.style.display = 'block';
+        progressFill.style.width = '0%';
+        progressPercent.textContent = '0%';
+
+        const format = formatSelect.value;
+        const mode = modeSelect.value;
+        const targetSize = parseInt(sizeInput.value) || 800;
+        const quality = parseInt(qualityInput.value) / 100;
+        const makeZip = zipCheck.checked;
+        const zip = new JSZip();
+
+        let successCount = 0;
+        const currentFiles = [...files]; 
+
+        for (let i = 0; i < currentFiles.length; i++) {
+            const { file, id } = currentFiles[i];
+            const pct = Math.round((i / currentFiles.length) * 100);
+            progressFill.style.width = pct + '%';
+            progressPercent.textContent = pct + '%';
+            progressStatus.textContent = `Processing ${i + 1}/${currentFiles.length}: ${file.name}`;
+
+            try {
+                const blob = await processImage(file, mode, format, targetSize, quality);
+                const baseName = file.name.replace(/\.[^.]+$/, '');
+                
+                let ext = format.split('/')[1];
+                if (ext === 'jpeg') ext = 'jpg';
+                if (ext === 'x-icon') ext = 'ico';
+                if (ext === 'x-tga') ext = 'tga';
+                if (format === 'application/pdf') ext = 'pdf';
+
+                const newName = `${baseName}.${ext}`;
+
+                const originalSize = file.size;
+                const newSize = blob.size;
+                const savedPercent = Math.max(0, Math.round((1 - (newSize / originalSize)) * 100));
+                
+                const metaEl = document.getElementById(`meta-${id.toString().replace('.', '-')}`);
+                if (metaEl) {
+                    const savedText = savedPercent > 0 ? `<span class="savings">(Saved ${savedPercent}%)</span>` : '';
+                    metaEl.innerHTML = `${formatBytes(originalSize)} → ${formatBytes(newSize)} ${savedText}`;
+                }
+
+                if (makeZip) {
+                    zip.file(newName, blob);
+                } else {
+                    downloadBlob(blob, newName);
+                }
+                successCount++;
+            } catch (err) {
+                console.error('Failed:', file.name, err);
+                showToast(`❌ Failed: ${err}`, 'error');
+            }
+        }
+
+        progressFill.style.width = '100%';
+        progressPercent.textContent = '100%';
+
+        if (makeZip && successCount > 0) {
+            progressStatus.textContent = 'Creating ZIP...';
+            const content = await zip.generateAsync({ type: 'blob' }, (metadata) => {
+                let zipPct = Math.round(metadata.percent);
+                progressFill.style.width = zipPct + '%';
+                progressPercent.textContent = zipPct + '% (Zipping)';
+            });
+            downloadBlob(content, 'converted_images.zip');
+        }
+
+        if(successCount > 0) {
+            progressStatus.textContent = `✅ Done! ${successCount}/${currentFiles.length} converted`;
+            showToast(`✅ ${successCount} image(s) converted!`, 'success');
+        }
+
+        setTimeout(() => {
+            progressWrap.style.display = 'none';
+            progressFill.style.width = '0%';
+            convertBtn.disabled = false;
+        }, 2500);
+    });
+
+    async function processImage(file, mode, format, targetSize, quality) {
+        let bitmap;
+        if (window.createImageBitmap) {
+            try { bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }); } 
+            catch (e) { console.warn("Fallback to Image object"); }
+        }
+        
+        if (!bitmap) {
+            bitmap = await new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = URL.createObjectURL(file);
+            });
+        }
+
+        let canvas = document.createElement('canvas');
+        let ctx = canvas.getContext('2d');
+
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        ctx.drawImage(bitmap, 0, 0);
+
+        if (mode === 'trim') {
+            canvas = autoTrimCanvas(canvas);
+            ctx = canvas.getContext('2d');
+        }
+
+        if (mode === 'pad') {
+            const newCanvas = document.createElement('canvas');
+            newCanvas.width = targetSize;
+            newCanvas.height = targetSize;
+            const newCtx = newCanvas.getContext('2d');
+            newCtx.fillStyle = '#FFFFFF';
+            newCtx.fillRect(0, 0, targetSize, targetSize);
+            
+            const scale = Math.min(targetSize / canvas.width, targetSize / canvas.height);
+            const w = canvas.width * scale;
+            const h = canvas.height * scale;
+            newCtx.drawImage(canvas, (targetSize - w) / 2, (targetSize - h) / 2, w, h);
+            canvas = newCanvas;
+            
+        } else if (mode === 'resize' || (mode === 'trim' && targetSize > 0)) {
+            let w = canvas.width, h = canvas.height;
+            if (w > h) { h = Math.round(h * (targetSize / w)); w = targetSize; }
+            else { w = Math.round(w * (targetSize / h)); h = targetSize; }
+            
+            const newCanvas = document.createElement('canvas');
+            newCanvas.width = w;
+            newCanvas.height = h;
+            newCanvas.getContext('2d').drawImage(canvas, 0, 0, w, h);
+            canvas = newCanvas;
+        }
+
+        if (bitmap.close) bitmap.close();
+
+        return new Promise((resolve, reject) => {
+            canvas.toBlob(
+                (blob) => {
+                    if (blob) {
+                        resolve(blob);
+                    } else {
+                        reject(`Your browser does not support saving as ${format.split('/')[1].toUpperCase()}`);
+                    }
+                },
+                format,
+                quality
+            );
+        });
+    }
+
+    function autoTrimCanvas(canvas) {
+        const ctx = canvas.getContext('2d');
+        const width = canvas.width;
+        const height = canvas.height;
+        
+        const imageData = ctx.getImageData(0, 0, width, height);
+        const data = imageData.data;
+        
+        let minX = width, minY = height, maxX = 0, maxY = 0;
+        let hasContent = false;
+        
+        const bgR = data[0], bgG = data[1], bgB = data[2], bgA = data[3];
+        const tolerance = 18;
+        
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                const i = (y * width + x) * 4;
+                const r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
+                
+                let diff = Math.max(
+                    Math.abs(r - bgR), 
+                    Math.abs(g - bgG), 
+                    Math.abs(b - bgB), 
+                    Math.abs(a - bgA)
+                );
+                
+                if (diff > tolerance) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                    hasContent = true;
+                }
+            }
+        }
+        
+        if (hasContent && (maxX >= minX) && (maxY >= minY)) {
+            const cropW = maxX - minX + 1;
+            const cropH = maxY - minY + 1;
+            
+            if (cropW === width && cropH === height) return canvas;
+            
+            const newCanvas = document.createElement('canvas');
+            newCanvas.width = cropW;
+            newCanvas.height = cropH;
+            newCanvas.getContext('2d').drawImage(canvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+            return newCanvas;
+        }
+        
+        return canvas;
+    }
+
+    function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+</script>
+
+</body>
+</html>
