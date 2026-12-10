@@ -1,1615 +1,1730 @@
+```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOVA. — Modern Multi-Category Storefront</title>
 
-  <!-- Primary SEO -->
-  <title>Image Converter Pro: Free Private Online Image Converter</title>
-  <meta name="description" content="Convert 20+ image formats to JPG, PNG, WebP, AVIF, PDF & more—100% free in your browser. Zero uploads, works offline, and supports batch conversion.">
-  <meta name="keywords" content="free image converter, private online image converter, offline image converter browser, JPG to WebP batch converter, convert HEIC to JPG without uploading">
-  <meta name="robots" content="index, follow">
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Open Graph / Social -->
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Image Converter Pro — Free, Private Browser Image Converter">
-  <meta property="og:description" content="Convert 20+ formats to 17 outputs right in your browser. 100% free, zero uploads, works offline.">
-
-  <!-- JSON-LD Structured Data -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Image Converter Pro",
-    "url": "https://example.com/",
-    "description": "Privacy-first browser-based image converter supporting 20+ input formats and 17 output formats including JPG, PNG, WEBP, AVIF, GIF, TIFF, SVG, PDF, Favicon Pack, and Base64. Runs 100% locally with zero server uploads.",
-    "applicationCategory": "MultimediaApplication",
-    "operatingSystem": "Any (Web Browser)",
-    "browserRequirements": "Requires modern HTML5 browser with JavaScript enabled",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "featureList": [
-      "100% client-side browser processing with zero uploads",
-      "Works offline after initial page load",
-      "Supports 20+ input formats and 17 output formats",
-      "Batch conversion with ZIP export and multi-page PDF merge",
-      "Built-in resize, auto-trim, filters, and watermarking"
-    ],
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.9",
-      "ratingCount": "1240",
-      "bestRating": "5",
-      "worstRating": "1"
-    }
-  }
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            offwhite: '#F7F7F5',
+            obsidian: '#111111',
+            vermilion: '#FF4D1C',
+            darkbg: '#0A0A0C',
+            darkcard: '#141418',
+            darkborder: '#24242B',
+          },
+        }
+      }
+    };
   </script>
 
   <style>
-    /* =========================================
-       DESIGN TOKENS
-       ========================================= */
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-subtle: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --text-faint: #64748b;
-
-      --accent: #4f46e5;
-      --accent-hover: #4338ca;
-      --accent-soft: #eef2ff;
-      --accent-ring: rgba(79, 70, 229, 0.22);
-
-      --trust-bg: #ecfdf5;
-      --trust-text: #047857;
-      --trust-border: #a7f3d0;
-
-      --danger: #dc2626;
-      --star: #f59e0b;
-
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 20px 40px -15px rgba(15, 23, 42, 0.14);
-
-      --container: 1040px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --bg-primary: #F7F7F5;
+      --bg-card: #FFFFFF;
+      --text-primary: #111111;
+      --accent: #FF4D1C;
     }
-
-    body.dark {
-      --bg: #0b0f19;
-      --surface: #131a2a;
-      --surface-subtle: #1c2538;
-      --border: #263147;
-      --border-strong: #374561;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-faint: #64748b;
-
-      --accent: #6366f1;
-      --accent-hover: #818cf8;
-      --accent-soft: rgba(99, 102, 241, 0.14);
-      --accent-ring: rgba(99, 102, 241, 0.3);
-
-      --trust-bg: rgba(16, 185, 129, 0.12);
-      --trust-text: #34d399;
-      --trust-border: rgba(16, 185, 129, 0.28);
+    .dark {
+      --bg-primary: #0A0A0C;
+      --bg-card: #141418;
+      --text-primary: #FFFFFF;
     }
-
-    /* =========================================
-       RESET & BASE
-       ========================================= */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
     body {
-      font-family: var(--font-sans);
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
       transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    a { color: inherit; text-decoration: none; }
-    button, input, select { font-family: inherit; color: inherit; }
-
-    .container {
-      width: 100%;
-      max-width: var(--container);
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    .sr-only {
-      position: absolute; width: 1px; height: 1px;
-      padding: 0; margin: -1px; overflow: hidden;
-      clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
-    }
-
-    /* =========================================
-       TOP NAVIGATION
-       ========================================= */
-    .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: color-mix(in srgb, var(--bg) 88%, transparent);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-inner {
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 17px;
-      letter-spacing: -0.02em;
-    }
-    .brand-icon {
-      width: 34px; height: 34px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #fff;
-      display: grid; place-items: center;
-      font-size: 17px;
-      box-shadow: 0 4px 12px var(--accent-ring);
-    }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-    .nav-links a:hover { color: var(--text); }
-    .theme-btn {
-      height: 38px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: border-color 0.2s;
-    }
-    .theme-btn:hover { border-color: var(--accent); }
-
-    /* =========================================
-       1. HERO SECTION
-       ========================================= */
-    .hero {
-      padding: 48px 0 32px;
-      text-align: center;
-    }
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--trust-bg);
-      color: var(--trust-text);
-      border: 1px solid var(--trust-border);
-      font-size: 12.5px;
-      font-weight: 600;
-      margin-bottom: 18px;
-    }
-    .hero h1 {
-      font-size: clamp(2rem, 5vw, 3.1rem);
-      font-weight: 800;
-      line-height: 1.12;
-      letter-spacing: -0.03em;
-      max-width: 760px;
-      margin: 0 auto 14px;
-    }
-    .hero h1 span { color: var(--accent); }
-    .hero-sub {
-      font-size: clamp(1rem, 2.2vw, 1.125rem);
-      color: var(--text-muted);
-      max-width: 620px;
-      margin: 0 auto 26px;
-    }
-    .hero-actions {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 28px;
-    }
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 48px;
-      padding: 0 26px;
-      border-radius: 12px;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 8px 20px -6px var(--accent-ring);
-      transition: transform 0.15s ease, background-color 0.15s ease;
-    }
-    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
-    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
-
-    .btn-ghost {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 48px;
-      padding: 0 20px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: border-color 0.15s;
-    }
-    .btn-ghost:hover { border-color: var(--accent); }
-
-    .trust-strip {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px 24px;
-    }
-    .trust-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-    .trust-badge svg {
-      width: 18px; height: 18px;
-      color: var(--trust-text);
-      flex-shrink: 0;
-    }
-
-    /* =========================================
-       CORE WORKSPACE + PROGRESSIVE DISCLOSURE
-       ========================================= */
-    .workspace-section {
-      padding: 12px 0 56px;
-    }
-    .workspace-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
-      overflow: hidden;
-    }
-    .workspace-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      align-items: start;
-    }
-
-    /* Left Pane: Upload & Queue */
-    .upload-pane {
-      padding: 28px;
-      border-right: 1px solid var(--border);
-    }
-    .drop-zone {
-      border: 2px dashed var(--border-strong);
-      border-radius: var(--radius-md);
-      background: var(--surface-subtle);
-      padding: 44px 20px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
-    }
-    .drop-zone:hover,
-    .drop-zone.dragover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-    .drop-icon {
-      width: 52px; height: 52px;
-      margin: 0 auto 14px;
-      border-radius: 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      display: grid; place-items: center;
-      color: var(--accent);
-      box-shadow: var(--shadow-sm);
-    }
-    .drop-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .drop-hint {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
-    .drop-formats {
-      font-size: 12px;
-      color: var(--text-faint);
-      margin-top: 14px;
-    }
-
-    /* File Queue */
-    .queue-header {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      margin: 20px 0 10px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-    .queue-header.visible { display: flex; }
-    .text-btn-danger {
-      background: none;
-      border: none;
-      color: var(--danger);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 6px;
-    }
-    .text-btn-danger:hover { background: rgba(220, 38, 38, 0.08); }
-
-    .file-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 280px;
-      overflow-y: auto;
-    }
-    .file-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface-subtle);
-    }
-    .file-thumb {
-      width: 40px; height: 40px;
-      border-radius: 6px;
-      object-fit: cover;
-      background: var(--border);
-      flex-shrink: 0;
-    }
-    .file-meta { flex: 1; min-width: 0; }
-    .file-name {
-      font-size: 13.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .file-size { font-size: 12px; color: var(--text-faint); }
-    .file-remove {
-      width: 32px; height: 32px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: var(--text-faint);
-      font-size: 18px;
-      cursor: pointer;
-    }
-    .file-remove:hover { color: var(--danger); background: rgba(220, 38, 38, 0.08); }
-
-    /* Right Pane: Controls (Progressive Disclosure) */
-    .controls-pane {
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .controls-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .controls-title {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    /* Basic / Advanced Segmented Toggle */
-    .mode-switch {
-      display: inline-flex;
-      padding: 3px;
-      border-radius: 10px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-    }
-    .mode-btn {
-      padding: 6px 14px;
-      border: none;
-      border-radius: 7px;
-      background: transparent;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .mode-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .mobile-settings-toggle {
-      display: none;
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      font-size: 14px;
-      font-weight: 600;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-    }
-
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .label-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 13.5px;
-      font-weight: 600;
-    }
-    .label-with-tip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .microcopy {
-      font-size: 12px;
-      color: var(--text-faint);
-      line-height: 1.45;
-    }
-
-    select,
-    input[type="number"],
-    input[type="text"] {
-      width: 100%;
-      min-height: 44px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    select:focus,
-    input[type="number"]:focus,
-    input[type="text"]:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-ring);
-    }
-
+    /* Custom Range Slider */
     input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-      height: 6px;
-    }
-    .range-value {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .inline-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .check-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 0;
-    }
-    .check-row input[type="checkbox"] {
-      width: 18px; height: 18px;
-      accent-color: var(--accent);
-      margin-top: 2px;
-      flex-shrink: 0;
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
       cursor: pointer;
     }
-
-    /* Tooltips (Accessible Hover + Focus + Mobile Tap) */
-    .tooltip {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(128, 128, 128, 0.25);
     }
-    .tip-trigger {
-      width: 18px; height: 18px;
-      border-radius: 50%;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-subtle);
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 700;
-      display: grid; place-items: center;
-      cursor: pointer;
-      line-height: 1;
-    }
-    .tip-trigger:hover,
-    .tip-trigger:focus {
-      border-color: var(--accent);
-      color: var(--accent);
-      outline: none;
-    }
-    .tip-bubble {
-      position: absolute;
-      bottom: calc(100% + 8px);
-      left: 50%;
-      transform: translateX(-50%) translateY(4px);
-      width: 220px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 12px;
-      font-weight: 500;
-      line-height: 1.4;
-      box-shadow: var(--shadow-lg);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.15s, transform 0.15s;
-      z-index: 30;
-    }
-    .tooltip:hover .tip-bubble,
-    .tooltip:focus-within .tip-bubble,
-    .tooltip.open .tip-bubble {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 999px;
+      background: #FF4D1C;
+      margin-top: -6px;
+      box-shadow: 0 2px 6px rgba(255, 77, 28, 0.4);
     }
 
-    /* Advanced Collapsible Accordions */
-    .advanced-panel {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      padding-top: 4px;
-      border-top: 1px dashed var(--border);
+    /* Fallback Image Gradient */
+    .img-fallback-bg {
+      background: linear-gradient(135deg, #EAEAE6 0%, #DCDCD6 100%);
     }
-    .advanced-panel.visible { display: flex; }
-
-    details.accordion {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface-subtle);
-      overflow: hidden;
-    }
-    details.accordion summary {
-      list-style: none;
-      min-height: 46px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      user-select: none;
-    }
-    details.accordion summary::-webkit-details-marker { display: none; }
-    details.accordion summary::after {
-      content: "+";
-      font-size: 18px;
-      font-weight: 500;
-      color: var(--text-muted);
-      transition: transform 0.2s;
-    }
-    details.accordion[open] summary::after { content: "−"; }
-    .accordion-body {
-      padding: 4px 14px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
+    .dark .img-fallback-bg {
+      background: linear-gradient(135deg, #1C1C22 0%, #121216 100%);
     }
 
-    .desktop-convert-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 4px;
+    /* Checkmark pop animation */
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
     }
-    .privacy-note {
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-faint);
-    }
-
-    /* =========================================
-       5. SOCIAL PROOF BAR
-       ========================================= */
-    .social-bar {
-      padding: 20px 0 48px;
-    }
-    .social-bar-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-      padding: 18px 24px;
-      border-radius: var(--radius-md);
-      background: var(--surface);
-      border: 1px solid var(--border);
-    }
-    .social-stat {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 14px;
-      font-weight: 600;
-    }
-    .stars { color: var(--star); letter-spacing: 2px; font-size: 15px; }
-
-    /* =========================================
-       SHARED SECTION HEADERS
-       ========================================= */
-    .section {
-      padding: 64px 0;
-    }
-    .section-header {
-      text-align: center;
-      max-width: 600px;
-      margin: 0 auto 40px;
-    }
-    .section-header h2 {
-      font-size: clamp(1.5rem, 3.2vw, 2rem);
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      margin-bottom: 10px;
-    }
-    .section-header p {
-      color: var(--text-muted);
-      font-size: 15px;
-    }
-
-    /* =========================================
-       2. SIMPLIFIED 3-STEP FLOW
-       ========================================= */
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-    .step-card {
-      position: relative;
-      padding: 28px 24px;
-      border-radius: var(--radius-md);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-    }
-    .step-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-    .step-icon {
-      width: 46px; height: 46px;
-      border-radius: 12px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: grid; place-items: center;
-      font-size: 22px;
-    }
-    .step-num {
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-faint);
-    }
-    .step-card h3 {
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .step-card p {
-      font-size: 14px;
-      color: var(--text-muted);
-    }
-
-    /* =========================================
-       5. TESTIMONIALS
-       ========================================= */
-    .testimonials-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-    .testimonial-card {
-      padding: 24px;
-      border-radius: var(--radius-md);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .quote {
-      font-size: 14.5px;
-      color: var(--text);
-    }
-    .author {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .avatar {
-      width: 36px; height: 36px;
-      border-radius: 50%;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 13px;
-      display: grid; place-items: center;
-    }
-    .author-name { font-size: 13.5px; font-weight: 700; }
-    .author-role { font-size: 12px; color: var(--text-faint); }
-
-    /* =========================================
-       4. FAQ SECTION
-       ========================================= */
-    .faq-list {
-      max-width: 760px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .faq-item {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      background: var(--surface);
-      overflow: hidden;
-    }
-    .faq-item summary {
-      list-style: none;
-      padding: 18px 20px;
-      font-size: 15.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .faq-item summary::-webkit-details-marker { display: none; }
-    .faq-item summary::after {
-      content: "+";
-      font-size: 20px;
-      color: var(--accent);
-      flex-shrink: 0;
-    }
-    .faq-item[open] summary::after { content: "−"; }
-    .faq-answer {
-      padding: 0 20px 18px;
-      font-size: 14.5px;
-      color: var(--text-muted);
-      line-height: 1.65;
-    }
-
-    /* =========================================
-       FOOTER
-       ========================================= */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 32px 0;
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-faint);
-    }
-
-    /* =========================================
-       6. MOBILE-FIRST STICKY CTA BAR
-       ========================================= */
-    .mobile-sticky-bar {
-      display: none;
-    }
-
-    @media (max-width: 860px) {
-      .workspace-grid { grid-template-columns: 1fr; }
-      .upload-pane { border-right: none; border-bottom: 1px solid var(--border); }
-      .steps-grid, .testimonials-grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 768px) {
-      body { padding-bottom: 92px; } /* Room for sticky thumb bar */
-      .nav-links { display: none; }
-      .hero { padding: 32px 0 20px; }
-      .upload-pane, .controls-pane { padding: 18px; }
-      .drop-zone { padding: 32px 16px; }
-      .desktop-convert-wrap { display: none; }
-
-      /* Collapsible settings drawer on mobile */
-      .mobile-settings-toggle { display: flex; }
-      .settings-collapsible { display: none; flex-direction: column; gap: 16px; }
-      .settings-collapsible.open { display: flex; }
-
-      /* Fixed thumb-zone Convert bar (bottom 1/3 of screen) */
-      .mobile-sticky-bar {
-        position: fixed;
-        left: 0; right: 0; bottom: 0;
-        z-index: 50;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-        background: color-mix(in srgb, var(--surface) 94%, transparent);
-        backdrop-filter: blur(14px);
-        border-top: 1px solid var(--border);
-        box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
-      }
-      .sticky-meta {
-        display: flex;
-        flex-direction: column;
-        min-width: 88px;
-      }
-      .sticky-count { font-size: 13px; font-weight: 700; }
-      .sticky-format { font-size: 11.5px; color: var(--text-faint); }
-      .mobile-sticky-bar .btn-primary { flex: 1; min-height: 48px; }
+    .animate-pop {
+      animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
-<body>
 
-  <!-- ================= NAVIGATION ================= -->
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="#" class="brand">
-        <span class="brand-icon" aria-hidden="true">⚡</span>
-        <span>Image Converter Pro</span>
-      </a>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="#how-it-works">How it works</a>
-        <a href="#reviews">Reviews</a>
-        <a href="#faq">FAQ</a>
-      </nav>
-      <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle dark mode">
-        <span id="themeIcon">🌙</span>
-        <span id="themeLabel">Dark</span>
+<body class="antialiased selection:bg-vermilion/20 selection:text-vermilion">
+
+  <!-- ==================== 1. TOP ANNOUNCEMENT BAR ==================== -->
+  <div id="announcement-bar" class="bg-obsidian dark:bg-darkcard text-white text-xs border-b border-white/10 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-4">
+      <div class="w-4 hidden sm:block"></div>
+      <p class="text-center font-medium tracking-wide">
+        Free Express Shipping over <span id="announce-threshold" class="font-mono font-semibold text-vermilion">$100</span>
+        <span class="mx-2 opacity-40">|</span>
+        Use code <button onclick="copyPromoCode('KOVA15')" class="font-mono font-bold underline decoration-vermilion underline-offset-2 hover:text-vermilion transition-colors">KOVA15</button> for 15% off
+      </p>
+      <button onclick="dismissAnnouncement()" aria-label="Dismiss announcement" class="text-white/60 hover:text-white transition-colors p-1">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
+    </div>
+  </div>
+
+  <!-- ==================== 2. STICKY GLASSMORPHIC NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-offwhite/85 dark:bg-darkbg/85 border-b border-black/8 dark:border-white/10 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Wordmark -->
+        <a href="#" onclick="resetAllFilters(); return false;" class="font-extrabold text-2xl tracking-tighter text-obsidian dark:text-white shrink-0">
+          KOVA<span class="text-vermilion">.</span>
+        </a>
+
+        <!-- Desktop Category Links -->
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-obsidian/70 dark:text-white/70">
+          <button onclick="navFilter('All')" class="nav-cat-link hover:text-obsidian dark:hover:text-white transition-colors" data-cat="All">All</button>
+          <button onclick="navFilter('Electronics')" class="nav-cat-link hover:text-obsidian dark:hover:text-white transition-colors" data-cat="Electronics">Electronics</button>
+          <button onclick="navFilter('Apparel')" class="nav-cat-link hover:text-obsidian dark:hover:text-white transition-colors" data-cat="Apparel">Apparel</button>
+          <button onclick="navFilter('Home')" class="nav-cat-link hover:text-obsidian dark:hover:text-white transition-colors" data-cat="Home">Home</button>
+          <button onclick="navFilter('Carry')" class="nav-cat-link hover:text-obsidian dark:hover:text-white transition-colors" data-cat="Carry">Carry</button>
+        </nav>
+
+        <!-- Live Search Bar -->
+        <div class="flex-1 max-w-sm hidden md:block">
+          <div class="relative">
+            <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-obsidian/40 dark:text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+            </svg>
+            <input
+              id="desktop-search"
+              type="text"
+              placeholder="Search products, SKUs..."
+              class="w-full pl-10 pr-10 py-2 text-sm rounded-full bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-vermilion/40 placeholder:text-obsidian/40 dark:placeholder:text-white/40 transition-all"
+            />
+            <kbd class="absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-black/5 dark:bg-white/10 text-obsidian/50 dark:text-white/50">/</kbd>
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+          <!-- Currency Switcher -->
+          <button
+            id="currency-btn"
+            onclick="toggleCurrency()"
+            class="px-3 py-1.5 rounded-full text-xs font-mono font-semibold bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 hover:border-vermilion transition-all active:scale-95"
+            title="Switch Currency (USD / INR)"
+          >USD $</button>
+
+          <!-- Dark/Light Theme Toggle -->
+          <button
+            onclick="toggleTheme()"
+            aria-label="Toggle Theme"
+            class="p-2 rounded-full bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 hover:border-vermilion transition-all active:scale-95"
+          >
+            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+
+          <!-- Wishlist Trigger -->
+          <button
+            onclick="openWishlist()"
+            aria-label="Open Wishlist"
+            class="relative p-2 rounded-full bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 hover:border-vermilion transition-all active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            <span id="wishlist-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-obsidian dark:bg-white text-white dark:text-obsidian font-mono text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+
+          <!-- Cart Trigger -->
+          <button
+            onclick="openCart()"
+            class="relative flex items-center gap-2 px-3.5 py-2 rounded-full bg-obsidian dark:bg-white text-white dark:text-obsidian font-semibold text-xs hover:opacity-90 transition-all active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            <span class="hidden sm:inline">Cart</span>
+            <span id="cart-badge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-vermilion text-white font-mono text-[10px] font-bold transition-transform">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Search Bar -->
+      <div class="pb-3 md:hidden">
+        <div class="relative">
+          <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-obsidian/40 dark:text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+          </svg>
+          <input
+            id="mobile-search"
+            type="text"
+            placeholder="Search KOVA catalog..."
+            class="w-full pl-10 pr-4 py-2 text-sm rounded-full bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-vermilion/40"
+          />
+        </div>
+      </div>
     </div>
   </header>
 
-  <main>
-    <!-- ================= 1. HERO SECTION ================= -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero-eyebrow">
-          <span>🔒</span> 100% Client-Side — Your images never leave your device
+  <!-- ==================== 3. ASYMMETRIC BENTO HERO SECTION ==================== -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pt-10 lg:pb-14">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Main Flagship Feature Card -->
+      <div class="lg:col-span-8 relative rounded-3xl overflow-hidden bg-obsidian text-white min-h-[420px] sm:min-h-[480px] flex flex-col justify-between p-7 sm:p-10 group shadow-xl">
+        <img
+          src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80"
+          alt="KOVA Studio ANC Headphones"
+          onerror="this.style.display='none';"
+          class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-700"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent"></div>
+
+        <div class="relative z-10 flex items-center gap-2">
+          <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-mono uppercase tracking-wider font-semibold">Winter 2026 Collection</span>
+          <span class="px-3 py-1 rounded-full bg-vermilion text-[11px] font-mono font-bold">NEW DROP</span>
         </div>
 
-        <!-- 8 words (< 10 words) -->
-        <h1>Convert Any Image Instantly. <span>Zero Uploads.</span> 100% Private.</h1>
+        <div class="relative z-10 max-w-lg space-y-5 mt-12">
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05]">
+            Objects Designed<br />for Daily Rituals.
+          </h1>
+          <p class="text-sm sm:text-base text-white/75 leading-relaxed">
+            Architectural electronics, technical apparel, and tactile home essentials engineered for longevity and calm utility.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="#catalog" class="px-6 py-3 rounded-full bg-white text-obsidian font-semibold text-sm hover:bg-vermilion hover:text-white transition-all active:scale-95">
+              Shop Collection
+            </a>
+            <button onclick="filterOnSaleAndScroll()" class="px-6 py-3 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white font-semibold text-sm hover:bg-white/20 transition-all">
+              View Deals &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
 
-        <!-- 22 words (< 25 words) -->
-        <p class="hero-sub">
-          Transform 20+ formats into 17 outputs like WebP, AVIF, and PDF directly in your browser. Free, fast, and built for batch work.
+      <!-- Right Side Bento Stack -->
+      <div class="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5">
+        <!-- Live Flash Sale Card -->
+        <div class="rounded-3xl p-6 bg-white dark:bg-darkcard border border-black/8 dark:border-white/10 flex flex-col justify-between shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-vermilion">
+              <span class="w-2 h-2 rounded-full bg-vermilion animate-pulse"></span>
+              Flash Sale Live
+            </span>
+            <span class="font-mono text-xs px-2 py-0.5 rounded bg-vermilion/10 text-vermilion font-bold">-20% OFF</span>
+          </div>
+
+          <div class="my-4">
+            <h2 class="text-xl font-bold tracking-tight">Work &amp; Travel Kit</h2>
+            <p class="text-xs text-obsidian/60 dark:text-white/60 mt-1">Limited-time bundle savings end in:</p>
+            <!-- Real-time Ticking Timer -->
+            <div class="grid grid-cols-3 gap-2 mt-3 font-mono text-center">
+              <div class="p-2.5 rounded-xl bg-offwhite dark:bg-darkbg border border-black/5 dark:border-white/5">
+                <div id="timer-hours" class="text-lg font-bold">04</div>
+                <div class="text-[10px] opacity-55 uppercase">Hrs</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-offwhite dark:bg-darkbg border border-black/5 dark:border-white/5">
+                <div id="timer-mins" class="text-lg font-bold">38</div>
+                <div class="text-[10px] opacity-55 uppercase">Min</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-offwhite dark:bg-darkbg border border-black/5 dark:border-white/5">
+                <div id="timer-secs" class="text-lg font-bold text-vermilion">52</div>
+                <div class="text-[10px] opacity-55 uppercase">Sec</div>
+              </div>
+            </div>
+          </div>
+
+          <a href="#bundle-deal" class="w-full py-2.5 rounded-xl bg-obsidian dark:bg-white text-white dark:text-obsidian text-xs font-semibold text-center hover:opacity-90 transition-all">
+            Quick-Shop Bundle &rarr;
+          </a>
+        </div>
+
+        <!-- New Arrivals Highlight Card -->
+        <div onclick="openQuickView('kv-el-02')" class="relative rounded-3xl overflow-hidden min-h-[200px] p-6 flex flex-col justify-end cursor-pointer group img-fallback-bg border border-black/8 dark:border-white/10 shadow-sm">
+          <img
+            src="https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=800&q=80"
+            alt="Low-Profile Mechanical Keyboard"
+            onerror="this.style.display='none';"
+            class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
+          <div class="relative z-10 text-white">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-white/75">New Arrival</span>
+            <h3 class="text-lg font-bold leading-snug mt-0.5">Low-Profile Mechanical Keyboard</h3>
+            <p class="text-xs text-white/75 mt-1">CNC aluminum &bull; Hot-swappable &rarr;</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. INTERACTIVE CATEGORY BENTO STRIP ==================== -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <div id="category-bento" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Rendered via JS -->
+    </div>
+  </section>
+
+  <!-- ==================== 5. FULL INTERACTIVE PRODUCT CATALOG ==================== -->
+  <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 scroll-mt-20">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-widest text-vermilion font-semibold">Curated Index</p>
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1">All Products</h2>
+      </div>
+      <p id="catalog-count" class="font-mono text-xs text-obsidian/60 dark:text-white/60">Showing 12 of 12 items</p>
+    </div>
+
+    <!-- Filter Toolbar -->
+    <div class="p-4 rounded-2xl bg-white dark:bg-darkcard border border-black/8 dark:border-white/10 mb-8 space-y-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <!-- Category Pills -->
+        <div id="catalog-cat-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <!-- Rendered via JS -->
+        </div>
+
+        <!-- Sort Dropdown -->
+        <div class="flex items-center gap-2.5 ml-auto">
+          <label for="sort-select" class="text-xs font-medium text-obsidian/60 dark:text-white/60">Sort:</label>
+          <select id="sort-select" onchange="renderCatalog()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-offwhite dark:bg-darkbg border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-vermilion/40">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Second Row: Max Price Slider + On Sale Toggle -->
+      <div class="pt-3 border-t border-black/6 dark:border-white/8 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-1 min-w-[220px] max-w-sm">
+          <span class="text-xs font-medium text-obsidian/65 dark:text-white/65 whitespace-nowrap">Max Price:</span>
+          <input id="price-slider" type="range" min="40" max="400" step="10" value="400" oninput="handlePriceSlider(this.value)" class="w-full" />
+          <span id="price-slider-val" class="font-mono text-xs font-bold min-w-[64px] text-right">$400</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="sale-toggle" type="checkbox" onchange="toggleSaleOnly(this.checked)" class="w-4 h-4 accent-vermilion rounded" />
+            <span class="text-xs font-semibold">On Sale Only</span>
+          </label>
+          <button onclick="resetAllFilters()" class="text-xs font-semibold text-vermilion hover:underline">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      <!-- Rendered via JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-20">
+      <p class="text-4xl mb-3">🔍</p>
+      <h3 class="text-lg font-bold">No products match your filters</h3>
+      <p class="text-xs text-obsidian/60 dark:text-white/60 mt-1">Try adjusting your price range or clearing search terms.</p>
+      <button onclick="resetAllFilters()" class="mt-4 px-5 py-2 rounded-full bg-obsidian dark:bg-white text-white dark:text-obsidian text-xs font-semibold">Clear All Filters</button>
+    </div>
+  </section>
+
+  <!-- ==================== 7. FEATURED BUNDLE / FLASH DEAL BANNER ==================== -->
+  <section id="bundle-deal" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 scroll-mt-20">
+    <div class="rounded-3xl overflow-hidden bg-obsidian dark:bg-darkcard text-white border border-white/10 p-7 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-xl">
+      <div class="lg:col-span-7 space-y-4">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-vermilion/20 text-vermilion font-mono text-xs font-bold">
+          CURATED BUNDLE &bull; SAVE 20% AUTOMATICALLY
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">The Work &amp; Travel Kit</h2>
+        <p class="text-sm text-white/70 max-w-xl leading-relaxed">
+          Everything you need for focused deep work anywhere. Includes the <strong>Studio ANC Wireless Headphones</strong>, <strong>Ballistic Tech Daypack</strong>, and <strong>Titanium Vacuum Flask</strong>.
         </p>
 
-        <div class="hero-actions">
-          <a href="#converter" class="btn-primary" id="heroCta">Convert Images Now →</a>
-          <a href="#how-it-works" class="btn-ghost">See How It Works</a>
+        <div class="flex flex-wrap items-baseline gap-3 pt-2">
+          <span id="bundle-sale-price" class="font-mono text-3xl font-bold text-white">$422.40</span>
+          <span id="bundle-orig-price" class="font-mono text-base line-through text-white/45">$528.00</span>
+          <span class="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-xs font-bold">20% BUNDLE SAVINGS</span>
         </div>
 
-        <!-- 3 Trust Badges -->
-        <div class="trust-strip" role="list" aria-label="Key benefits">
-          <div class="trust-badge" role="listitem">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
-            <span>100% Free</span>
-          </div>
-          <div class="trust-badge" role="listitem">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <span>No Uploads</span>
-          </div>
-          <div class="trust-badge" role="listitem">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-            <span>Works Offline</span>
-          </div>
+        <div class="pt-3">
+          <button onclick="addBundleToCart()" class="px-7 py-3.5 rounded-full bg-vermilion text-white font-semibold text-sm hover:opacity-95 active:scale-95 transition-all shadow-lg shadow-vermilion/25">
+            Add Bundle to Cart &rarr;
+          </button>
         </div>
       </div>
-    </section>
 
-    <!-- ================= 3. WORKSPACE & PROGRESSIVE DISCLOSURE ================= -->
-    <section class="workspace-section" id="converter" aria-label="Image Converter Workspace">
-      <div class="container">
-        <div class="workspace-card">
-          <div class="workspace-grid">
-
-            <!-- LEFT: Drop Zone & Queue -->
-            <div class="upload-pane">
-              <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Drop images here or click to browse">
-                <div class="drop-icon" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="17 8 12 3 7 8"/>
-                    <line x1="12" y1="3" x2="12" y2="15"/>
-                  </svg>
-                </div>
-                <div class="drop-title">Drop your images here</div>
-                <div class="drop-hint">or paste from clipboard (Ctrl+V)</div>
-                <span class="btn-ghost" style="min-height:40px; padding:0 16px; pointer-events:none;">Browse Files</span>
-                <div class="drop-formats">
-                  Supports 20+ inputs: JPG, PNG, WebP, AVIF, HEIC, TIFF, PSD, SVG, GIF, TGA, QOI &amp; more
-                </div>
-                <input type="file" id="fileInput" multiple accept="image/*,.heic,.heif,.tga,.tiff,.tif,.psd,.qoi,.ppm,.pgm,.pbm,.ico" hidden>
-              </div>
-
-              <div class="queue-header" id="queueHeader">
-                <span id="queueCount">0 files ready</span>
-                <button type="button" class="text-btn-danger" id="clearAllBtn">Clear all</button>
-              </div>
-              <div class="file-list" id="fileList" aria-live="polite"></div>
-            </div>
-
-            <!-- RIGHT: Basic / Advanced Controls -->
-            <div class="controls-pane">
-              <div class="controls-header">
-                <span class="controls-title">Conversion Settings</span>
-
-                <!-- Basic vs Advanced Toggle (Defaults to Basic) -->
-                <div class="mode-switch" role="tablist" aria-label="Settings complexity mode">
-                  <button type="button" class="mode-btn active" id="basicModeBtn" role="tab" aria-selected="true">Basic</button>
-                  <button type="button" class="mode-btn" id="advancedModeBtn" role="tab" aria-selected="false">Advanced</button>
-                </div>
-              </div>
-
-              <!-- Mobile-only collapsible trigger -->
-              <button type="button" class="mobile-settings-toggle" id="mobileSettingsToggle" aria-expanded="true">
-                <span>Adjust Format &amp; Options</span>
-                <span id="mobileSettingsCaret">▾</span>
-              </button>
-
-              <div class="settings-collapsible open" id="settingsBody">
-                <!-- BASIC CONTROLS (Always visible) -->
-                <div class="control-group">
-                  <div class="label-row">
-                    <label for="formatSelect">Output Format</label>
-                  </div>
-                  <select id="formatSelect">
-                    <optgroup label="Modern Web (Recommended)">
-                      <option value="image/webp" selected>WEBP — Smallest size, great quality</option>
-                      <option value="image/avif">AVIF — Next-gen compression</option>
-                      <option value="image/jpeg">JPG — Universal photos</option>
-                      <option value="image/png">PNG — Lossless &amp; transparent</option>
-                    </optgroup>
-                    <optgroup label="Documents &amp; Icons">
-                      <option value="application/pdf">PDF — Document / Multi-page</option>
-                      <option value="image/x-icon">ICO — Website favicon</option>
-                      <option value="favicon-pack">Favicon Pack (.zip) — Web &amp; App icons</option>
-                      <option value="image/svg+xml">SVG — Embedded vector wrapper</option>
-                      <option value="text/base64">Base64 (.txt) — Inline data URI</option>
-                    </optgroup>
-                    <optgroup label="Animation &amp; Print / Specialty">
-                      <option value="image/gif">GIF — Animation &amp; graphics</option>
-                      <option value="image/tiff">TIFF — Print &amp; archival</option>
-                      <option value="image/bmp">BMP — Uncompressed bitmap</option>
-                      <option value="image/x-tga">TGA — Game textures</option>
-                      <option value="image/qoi">QOI — Fast lossless format</option>
-                      <option value="image/x-portable-pixmap">PPM — Color Netpbm</option>
-                      <option value="image/x-portable-graymap">PGM — Grayscale Netpbm</option>
-                      <option value="image/x-portable-bitmap">PBM — 1-bit Monochrome</option>
-                    </optgroup>
-                  </select>
-                </div>
-
-                <div class="control-group" id="qualityGroup">
-                  <div class="label-row">
-                    <label for="qualitySlider">Quality</label>
-                    <span class="range-value" id="qualityValue">85%</span>
-                  </div>
-                  <input type="range" id="qualitySlider" min="10" max="100" value="85">
-                  <p class="microcopy">80–90% gives the best balance of sharp detail and small file size.</p>
-                </div>
-
-                <!-- ADVANCED CONTROLS (Hidden by default via Progressive Disclosure) -->
-                <div class="advanced-panel" id="advancedPanel">
-
-                  <!-- Accordion 1: Size & Quality -->
-                  <details class="accordion">
-                    <summary>Size &amp; Quality</summary>
-                    <div class="accordion-body">
-                      <div class="control-group">
-                        <label class="label-row" for="resizeMode">Resize Mode</label>
-                        <select id="resizeMode">
-                          <option value="convert">Keep original dimensions</option>
-                          <option value="resize">Fit within max size (keep ratio)</option>
-                          <option value="pad">Square with padding</option>
-                          <option value="trim">Auto-trim solid background</option>
-                        </select>
-                      </div>
-
-                      <div class="inline-2">
-                        <div class="control-group">
-                          <label class="label-row" for="maxSize">Max Size (px)</label>
-                          <input type="number" id="maxSize" value="1600" min="16" max="10000">
-                        </div>
-
-                        <!-- Microcopy: Target File Size Mode -->
-                        <div class="control-group">
-                          <div class="label-row">
-                            <span class="label-with-tip">
-                              <label for="targetKb">Target Size (KB)</label>
-                              <span class="tooltip">
-                                <button type="button" class="tip-trigger" aria-label="Target File Size Mode info">?</button>
-                                <span class="tip-bubble" role="tooltip">
-                                  Approximate limit. Automatically adjusts compression to stay near your KB goal—exact size varies slightly by image detail.
-                                </span>
-                              </span>
-                            </span>
-                          </div>
-                          <input type="number" id="targetKb" placeholder="Optional (e.g. 200)" min="10" max="50000">
-                        </div>
-                      </div>
-
-                      <!-- Microcopy: Color Tolerance -->
-                      <div class="control-group">
-                        <div class="label-row">
-                          <span class="label-with-tip">
-                            <label for="colorTolerance">Color Tolerance</label>
-                            <span class="tooltip">
-                              <button type="button" class="tip-trigger" aria-label="Color Tolerance info">?</button>
-                              <span class="tip-bubble" role="tooltip">
-                                Controls how aggressively Auto-Trim removes similar background shades. Increase if faint shadows remain around edges.
-                              </span>
-                            </span>
-                          </span>
-                          <span class="range-value" id="toleranceValue">18</span>
-                        </div>
-                        <input type="range" id="colorTolerance" min="0" max="80" value="18">
-                        <p class="microcopy">Removes edges matching the corner background color within this shade range.</p>
-                      </div>
-                    </div>
-                  </details>
-
-                  <!-- Accordion 2: Filters -->
-                  <details class="accordion">
-                    <summary>Filters &amp; Adjustments</summary>
-                    <div class="accordion-body">
-                      <div class="control-group">
-                        <label class="label-row" for="filterPreset">Quick Filter</label>
-                        <select id="filterPreset">
-                          <option value="none">None (Original)</option>
-                          <option value="grayscale">Grayscale</option>
-                          <option value="sepia">Warm Sepia</option>
-                          <option value="vivid">Vivid Boost</option>
-                        </select>
-                      </div>
-                      <div class="inline-2">
-                        <div class="control-group">
-                          <div class="label-row">
-                            <label for="brightness">Brightness</label>
-                            <span class="range-value" id="brightnessVal">100%</span>
-                          </div>
-                          <input type="range" id="brightness" min="50" max="150" value="100">
-                        </div>
-                        <div class="control-group">
-                          <div class="label-row">
-                            <label for="contrast">Contrast</label>
-                            <span class="range-value" id="contrastVal">100%</span>
-                          </div>
-                          <input type="range" id="contrast" min="50" max="150" value="100">
-                        </div>
-                      </div>
-                    </div>
-                  </details>
-
-                  <!-- Accordion 3: Watermark -->
-                  <details class="accordion">
-                    <summary>Watermark</summary>
-                    <div class="accordion-body">
-                      <div class="control-group">
-                        <label class="label-row" for="wmText">Watermark Text</label>
-                        <input type="text" id="wmText" placeholder="e.g. © Your Brand">
-                      </div>
-
-                      <!-- Microcopy: Logo Scale -->
-                      <div class="control-group">
-                        <div class="label-row">
-                          <span class="label-with-tip">
-                            <label for="logoScale">Logo Scale</label>
-                            <span class="tooltip">
-                              <button type="button" class="tip-trigger" aria-label="Logo Scale info">?</button>
-                              <span class="tip-bubble" role="tooltip">
-                                Controls the size of your uploaded watermark logo relative to the image width. Does not resize the main photo.
-                              </span>
-                            </span>
-                          </span>
-                          <span class="range-value" id="logoScaleVal">20%</span>
-                        </div>
-                        <input type="range" id="logoScale" min="5" max="60" value="20">
-                        <p class="microcopy">Applies only to watermark logo overlays (percentage of image width).</p>
-                      </div>
-
-                      <div class="control-group">
-                        <label class="label-row" for="wmPosition">Position</label>
-                        <select id="wmPosition">
-                          <option value="br">Bottom Right</option>
-                          <option value="bl">Bottom Left</option>
-                          <option value="center">Center</option>
-                          <option value="tile">Tiled Diagonal</option>
-                        </select>
-                      </div>
-                    </div>
-                  </details>
-
-                  <!-- Accordion 4: Output Options -->
-                  <details class="accordion">
-                    <summary>Output Options</summary>
-                    <div class="accordion-body">
-                      <div class="control-group">
-                        <label class="label-row" for="filePrefix">Batch Filename Prefix</label>
-                        <input type="text" id="filePrefix" placeholder="e.g. optimized-">
-                      </div>
-                      <div class="check-row">
-                        <div>
-                          <div style="font-size:13.5px; font-weight:600;">Download batch as ZIP</div>
-                          <div class="microcopy">Bundles 2+ converted files into one clean archive.</div>
-                        </div>
-                        <input type="checkbox" id="zipToggle" checked>
-                      </div>
-                      <div class="check-row">
-                        <div>
-                          <div style="font-size:13.5px; font-weight:600;">Strip EXIF &amp; GPS metadata</div>
-                          <div class="microcopy">Removes camera model and location data for privacy.</div>
-                        </div>
-                        <input type="checkbox" id="stripExif" checked>
-                      </div>
-                    </div>
-                  </details>
-
-                </div>
-
-                <!-- Desktop Convert CTA -->
-                <div class="desktop-convert-wrap">
-                  <button type="button" class="btn-primary" id="convertBtn" disabled>
-                    Convert Images
-                  </button>
-                  <p class="privacy-note">Processed locally in memory • Nothing is sent to a server</p>
-                </div>
-              </div>
-            </div>
-
-          </div>
+      <div class="lg:col-span-5 grid grid-cols-3 gap-3">
+        <div class="rounded-2xl overflow-hidden aspect-square bg-white/5 border border-white/10 p-2 flex flex-col items-center justify-center">
+          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80" alt="Headphones" onerror="this.style.display='none';" class="w-full h-full object-cover rounded-xl" />
+        </div>
+        <div class="rounded-2xl overflow-hidden aspect-square bg-white/5 border border-white/10 p-2 flex flex-col items-center justify-center">
+          <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=400&q=80" alt="Daypack" onerror="this.style.display='none';" class="w-full h-full object-cover rounded-xl" />
+        </div>
+        <div class="rounded-2xl overflow-hidden aspect-square bg-white/5 border border-white/10 p-2 flex flex-col items-center justify-center">
+          <img src="https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=400&q=80" alt="Flask" onerror="this.style.display='none';" class="w-full h-full object-cover rounded-xl" />
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- ================= 5. SOCIAL PROOF STRIP ================= -->
-    <section class="social-bar" aria-label="User trust statistics">
-      <div class="container">
-        <div class="social-bar-inner">
-          <div class="social-stat">
-            <span>👥</span>
-            <!-- Placeholder: Replace [50,000+] with live metric -->
-            <span>Trusted by <strong>[50,000+]</strong> designers, developers &amp; teams</span>
-          </div>
-          <div class="social-stat">
-            <span class="stars" aria-label="4.9 out of 5 stars">★★★★★</span>
-            <!-- Placeholder: Replace rating & review count -->
-            <span><strong>[4.9 / 5]</strong> average rating ([1,200+] reviews)</span>
-          </div>
-          <div class="social-stat">
-            <span>⚡</span>
-            <span><strong>[2M+]</strong> images converted locally</span>
-          </div>
+  <!-- ==================== 8. TRUST GUARANTEES & NEWSLETTER FOOTER ==================== -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="p-5 rounded-2xl bg-white dark:bg-darkcard border border-black/8 dark:border-white/10">
+        <p class="font-mono text-vermilion text-xs font-bold mb-2">01 / SHIPPING</p>
+        <h3 class="font-bold text-sm">Express Global Dispatch</h3>
+        <p class="text-xs text-obsidian/60 dark:text-white/60 mt-1">Same-day fulfillment on orders placed before 4 PM.</p>
+      </div>
+      <div class="p-5 rounded-2xl bg-white dark:bg-darkcard border border-black/8 dark:border-white/10">
+        <p class="font-mono text-vermilion text-xs font-bold mb-2">02 / WARRANTY</p>
+        <h3 class="font-bold text-sm">2-Year Craft Guarantee</h3>
+        <p class="text-xs text-obsidian/60 dark:text-white/60 mt-1">Full replacement coverage on all electronics &amp; carry.</p>
+      </div>
+      <div class="p-5 rounded-2xl bg-white dark:bg-darkcard border border-black/8 dark:border-white/10">
+        <p class="font-mono text-vermilion text-xs font-bold mb-2">03 / RETURNS</p>
+        <h3 class="font-bold text-sm">30-Day Hassle-Free</h3>
+        <p class="text-xs text-obsidian/60 dark:text-white/60 mt-1">Prepaid return labels with instant store credit or refund.</p>
+      </div>
+      <div class="p-5 rounded-2xl bg-white dark:bg-darkcard border border-black/8 dark:border-white/10">
+        <p class="font-mono text-vermilion text-xs font-bold mb-2">04 / SECURITY</p>
+        <h3 class="font-bold text-sm">Encrypted Checkout</h3>
+        <p class="text-xs text-obsidian/60 dark:text-white/60 mt-1">256-bit SSL protection across Card, UPI, and COD.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="mt-8 bg-white dark:bg-darkcard border-t border-black/8 dark:border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-10 border-b border-black/8 dark:border-white/10">
+        <div class="lg:col-span-5 space-y-3">
+          <div class="font-extrabold text-2xl tracking-tighter">KOVA<span class="text-vermilion">.</span></div>
+          <p class="text-xs text-obsidian/60 dark:text-white/60 max-w-sm leading-relaxed">
+            Architectural everyday essentials crafted with minimalist Scandinavian and Japanese design principles.
+          </p>
+        </div>
+        <div class="lg:col-span-7">
+          <h3 class="font-bold text-base">Join the KOVA Dispatch</h3>
+          <p class="text-xs text-obsidian/60 dark:text-white/60 mt-1 mb-4">Early access to limited drops, restock alerts, and subscriber-only codes.</p>
+          <form onsubmit="handleNewsletter(event)" class="flex flex-col sm:flex-row gap-2.5 max-w-md">
+            <input id="newsletter-email" type="email" required placeholder="name@domain.com" class="flex-1 px-4 py-2.5 rounded-full text-sm bg-offwhite dark:bg-darkbg border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-vermilion/40" />
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-obsidian dark:bg-white text-white dark:text-obsidian text-xs font-semibold hover:opacity-90 active:scale-95 transition-all">
+              Subscribe
+            </button>
+          </form>
         </div>
       </div>
-    </section>
-
-    <!-- ================= 2. SIMPLIFIED 3-STEP FLOW ================= -->
-    <section class="section" id="how-it-works">
-      <div class="container">
-        <div class="section-header">
-          <h2>How It Works in 3 Simple Steps</h2>
-          <p>No sign-up, no waiting in upload queues, and no watermarks.</p>
-        </div>
-
-        <div class="steps-grid">
-          <article class="step-card">
-            <div class="step-top">
-              <div class="step-icon" aria-hidden="true">📥</div>
-              <span class="step-num">Step 01</span>
-            </div>
-            <h3>Drop your images</h3>
-            <p>Drag and drop one photo or an entire batch—or paste directly from your clipboard.</p>
-          </article>
-
-          <article class="step-card">
-            <div class="step-top">
-              <div class="step-icon" aria-hidden="true">🎛️</div>
-              <span class="step-num">Step 02</span>
-            </div>
-            <h3>Pick a format</h3>
-            <p>Choose from 17 outputs like WebP, AVIF, JPG, PNG, or PDF. Open Advanced mode only if you need extras.</p>
-          </article>
-
-          <article class="step-card">
-            <div class="step-top">
-              <div class="step-icon" aria-hidden="true">⚡</div>
-              <span class="step-num">Step 03</span>
-            </div>
-            <h3>Download instantly</h3>
-            <p>Conversion happens inside your browser in seconds. Save individual files or grab a single ZIP.</p>
-          </article>
-        </div>
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-obsidian/50 dark:text-white/50">
+        <p>&copy; 2026 KOVA Retail Studio. All rights reserved.</p>
+        <p class="font-mono">PROMO CODES: KOVA15 &bull; SAVE20</p>
       </div>
-    </section>
-
-    <!-- ================= 5. TESTIMONIALS ================= -->
-    <section class="section" id="reviews" style="padding-top: 16px;">
-      <div class="container">
-        <div class="section-header">
-          <h2>Loved by People Who Care About Speed &amp; Privacy</h2>
-          <p>Real feedback from creators and engineers who switched from upload-based converters.</p>
-        </div>
-
-        <div class="testimonials-grid">
-          <blockquote class="testimonial-card">
-            <p class="quote">“[Placeholder] I convert client product shots to WebP every day. Because nothing leaves my laptop, our NDA compliance team actually approved it.”</p>
-            <footer class="author" style="border:none; padding:0; text-align:left;">
-              <div class="avatar">AK</div>
-              <div>
-                <div class="author-name">[Alex K.]</div>
-                <div class="author-role">[Senior UI Designer]</div>
-              </div>
-            </footer>
-          </blockquote>
-
-          <blockquote class="testimonial-card">
-            <p class="quote">“[Placeholder] Turning 80 HEIC and PNG assets into AVIF took under ten seconds—even on airplane Wi-Fi. The Basic mode keeps it effortless.”</p>
-            <footer class="author" style="border:none; padding:0; text-align:left;">
-              <div class="avatar">PR</div>
-              <div>
-                <div class="author-name">[Priya R.]</div>
-                <div class="author-role">[Frontend Engineer]</div>
-              </div>
-            </footer>
-          </blockquote>
-
-          <blockquote class="testimonial-card">
-            <p class="quote">“[Placeholder] Finally an image converter without sketchy pop-ups, file limits, or forced subscriptions. The Favicon Pack export alone saves me 15 minutes per project.”</p>
-            <footer class="author" style="border:none; padding:0; text-align:left;">
-              <div class="avatar">DM</div>
-              <div>
-                <div class="author-name">[Daniel M.]</div>
-                <div class="author-role">[Indie Maker]</div>
-              </div>
-            </footer>
-          </blockquote>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 4. FAQ SECTION ================= -->
-    <section class="section" id="faq">
-      <div class="container">
-        <div class="section-header">
-          <h2>Frequently Asked Questions</h2>
-          <p>Everything you need to know about privacy, formats, and performance.</p>
-        </div>
-
-        <div class="faq-list">
-          <details class="faq-item" open>
-            <summary>Is Image Converter Pro really 100% free?</summary>
-            <div class="faq-answer">
-              Yes. There are no subscriptions, daily conversion caps, sign-up walls, or forced watermarks. Because processing runs on your own device rather than paid cloud servers, we can keep it completely free.
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary>Is my data safe? Do you upload or store my images?</summary>
-            <div class="faq-answer">
-              Your images are never uploaded anywhere. Every decode, resize, filter, and format conversion happens locally inside your web browser using Web Workers and Canvas APIs. Close the tab and everything is cleared from memory immediately.
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary>What is the maximum file size I can convert?</summary>
-            <div class="faq-answer">
-              There is no artificial server upload limit. You are only bounded by your device's available RAM—most modern laptops and phones comfortably handle 50MB–100MB+ images and batches of dozens of files at once.
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary>Does it actually work offline?</summary>
-            <div class="faq-answer">
-              Yes. Once the page loads in your browser, you can disconnect from Wi-Fi or turn on Airplane Mode and keep converting images without interruption.
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary>What input and output formats are supported?</summary>
-            <div class="faq-answer">
-              <strong>20+ Inputs:</strong> JPG, PNG, WebP, AVIF, GIF, HEIC/HEIF, TIFF, BMP, TGA, ICO, QOI, PSD, SVG, PPM, PGM, PBM, XBM, and more.<br>
-              <strong>17 Outputs:</strong> JPG, PNG, WebP, AVIF, GIF, TIFF, BMP, TGA, ICO, QOI, PPM, PGM, PBM, SVG, PDF (single or multi-page), Favicon Pack (.zip), and Base64 (.txt).
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary>Can I convert multiple files at once?</summary>
-            <div class="faq-answer">
-              Yes. Drop an entire folder or select dozens of files at once. When converting 2 or more images, Image Converter Pro automatically bundles them into a clean ZIP archive (or merges them into a multi-page PDF when PDF output is selected).
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary>Where did all the extra controls like Watermark and Filters go?</summary>
-            <div class="faq-answer">
-              To keep things fast and clutter-free, the workspace opens in <strong>Basic</strong> mode with just Format and Quality. Switch the toggle to <strong>Advanced</strong> anytime to unlock resizing, target KB compression, auto-trim, filters, watermarking, and batch renaming.
-            </div>
-          </details>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">
-      Image Converter Pro — Built for speed, simplicity, and total privacy. Zero uploads, ever.
     </div>
   </footer>
 
-  <!-- ================= 6. MOBILE STICKY THUMB-ZONE BAR ================= -->
-  <div class="mobile-sticky-bar" aria-label="Quick convert bar">
-    <div class="sticky-meta">
-      <span class="sticky-count" id="stickyCount">0 files</span>
-      <span class="sticky-format" id="stickyFormat">→ WEBP</span>
+  <!-- ==================== 6. PRODUCT QUICK-VIEW MODAL ==================== -->
+  <div id="quickview-modal" onclick="if(event.target===this) closeQuickView()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div id="quickview-body" class="relative w-full max-w-4xl bg-white dark:bg-darkcard rounded-3xl overflow-hidden shadow-2xl border border-black/10 dark:border-white/10 max-h-[90vh] overflow-y-auto">
+      <!-- Populated dynamically -->
     </div>
-    <button type="button" class="btn-primary" id="mobileConvertBtn" disabled>
-      Convert Now
-    </button>
   </div>
 
-  <!-- ================= UI INTERACTION SCRIPT ================= -->
-  <script>
-    // ---- Theme Toggle ----
-    const themeToggle = document.getElementById('themeToggle');
-    const themeIcon = document.getElementById('themeIcon');
-    const themeLabel = document.getElementById('themeLabel');
-    if (localStorage.getItem('icp-theme') === 'dark') {
-      document.body.classList.add('dark');
-      themeIcon.textContent = '☀️';
-      themeLabel.textContent = 'Light';
-    }
-    themeToggle.addEventListener('click', () => {
-      const dark = document.body.classList.toggle('dark');
-      themeIcon.textContent = dark ? '☀️' : '🌙';
-      themeLabel.textContent = dark ? 'Light' : 'Dark';
-      localStorage.setItem('icp-theme', dark ? 'dark' : 'light');
-    });
+  <!-- ==================== 9. SLIDE-OVER WISHLIST DRAWER ==================== -->
+  <div id="wishlist-backdrop" onclick="closeWishlist()" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden"></div>
+  <aside id="wishlist-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white dark:bg-darkcard shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col border-l border-black/10 dark:border-white/10">
+    <div class="p-5 border-b border-black/8 dark:border-white/10 flex items-center justify-between">
+      <h2 class="font-bold text-lg">Saved Wishlist</h2>
+      <button onclick="closeWishlist()" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10" aria-label="Close Wishlist">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="wishlist-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+  </aside>
 
-    // ---- Progressive Disclosure: Basic vs Advanced ----
-    const basicBtn = document.getElementById('basicModeBtn');
-    const advancedBtn = document.getElementById('advancedModeBtn');
-    const advancedPanel = document.getElementById('advancedPanel');
+  <!-- ==================== 10. SMART SLIDE-OVER CART DRAWER ==================== -->
+  <div id="cart-backdrop" onclick="closeCart()" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white dark:bg-darkcard shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col border-l border-black/10 dark:border-white/10">
+    <div class="p-5 border-b border-black/8 dark:border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <h2 class="font-bold text-lg">Your Cart</h2>
+        <span id="cart-drawer-count" class="px-2 py-0.5 rounded-full bg-offwhite dark:bg-darkbg font-mono text-xs font-bold">0</span>
+      </div>
+      <button onclick="closeCart()" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10" aria-label="Close Cart">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
 
-    function setMode(mode) {
-      const isAdv = mode === 'advanced';
-      basicBtn.classList.toggle('active', !isAdv);
-      advancedBtn.classList.toggle('active', isAdv);
-      basicBtn.setAttribute('aria-selected', String(!isAdv));
-      advancedBtn.setAttribute('aria-selected', String(isAdv));
-      advancedPanel.classList.toggle('visible', isAdv);
-    }
-    basicBtn.addEventListener('click', () => setMode('basic'));
-    advancedBtn.addEventListener('click', () => setMode('advanced'));
+    <!-- Free Shipping Progress Bar -->
+    <div class="px-5 py-3 bg-offwhite dark:bg-darkbg border-b border-black/6 dark:border-white/8">
+      <p id="shipping-progress-text" class="text-xs font-medium mb-1.5">Add $100.00 for Free Express Shipping</p>
+      <div class="w-full h-1.5 bg-black/10 dark:bg-white/10 rounded-full overflow-hidden">
+        <div id="shipping-progress-bar" class="h-full bg-vermilion rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
 
-    // ---- Mobile Settings Collapsible Drawer ----
-    const mobileToggle = document.getElementById('mobileSettingsToggle');
-    const settingsBody = document.getElementById('settingsBody');
-    const mobileCaret = document.getElementById('mobileSettingsCaret');
-    mobileToggle.addEventListener('click', () => {
-      const open = settingsBody.classList.toggle('open');
-      mobileToggle.setAttribute('aria-expanded', String(open));
-      mobileCaret.textContent = open ? '▾' : '▸';
-    });
+    <!-- Cart Items -->
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
 
-    // ---- Tap-friendly Tooltips ----
-    document.querySelectorAll('.tip-trigger').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const tip = btn.closest('.tooltip');
-        const wasOpen = tip.classList.contains('open');
-        document.querySelectorAll('.tooltip.open').forEach(t => t.classList.remove('open'));
-        if (!wasOpen) tip.classList.add('open');
-      });
-    });
-    document.addEventListener('click', () => {
-      document.querySelectorAll('.tooltip.open').forEach(t => t.classList.remove('open'));
-    });
+    <!-- Cart Footer (Promo + Totals + Checkout CTA) -->
+    <div id="cart-footer" class="p-5 border-t border-black/8 dark:border-white/10 bg-offwhite/60 dark:bg-darkbg/60 space-y-3"></div>
+  </aside>
 
-    // ---- Live Range Labels & Format Sync ----
-    const bindRange = (id, outId, suffix = '') => {
-      const el = document.getElementById(id), out = document.getElementById(outId);
-      el.addEventListener('input', () => out.textContent = el.value + suffix);
-    };
-    bindRange('qualitySlider', 'qualityValue', '%');
-    bindRange('colorTolerance', 'toleranceValue', '');
-    bindRange('brightness', 'brightnessVal', '%');
-    bindRange('contrast', 'contrastVal', '%');
-    bindRange('logoScale', 'logoScaleVal', '%');
-
-    const formatSelect = document.getElementById('formatSelect');
-    const qualityGroup = document.getElementById('qualityGroup');
-    const stickyFormat = document.getElementById('stickyFormat');
-    const LOSSLESS = new Set([
-      'image/png', 'image/bmp', 'image/x-tga', 'image/x-icon', 'image/tiff',
-      'image/qoi', 'image/x-portable-pixmap', 'image/x-portable-graymap',
-      'image/x-portable-bitmap', 'image/svg+xml', 'favicon-pack', 'text/base64'
-    ]);
-
-    function syncFormatUI() {
-      const val = formatSelect.value;
-      const label = formatSelect.options[formatSelect.selectedIndex].text.split('—')[0].trim();
-      stickyFormat.textContent = `→ ${label}`;
-      qualityGroup.style.display = LOSSLESS.has(val) ? 'none' : 'flex';
-    }
-    formatSelect.addEventListener('change', syncFormatUI);
-    syncFormatUI();
-
-    // ---- File Queue UI & Sticky Sync ----
-    const dropZone = document.getElementById('dropZone');
-    const fileInput = document.getElementById('fileInput');
-    const fileList = document.getElementById('fileList');
-    const queueHeader = document.getElementById('queueHeader');
-    const queueCount = document.getElementById('queueCount');
-    const clearAllBtn = document.getElementById('clearAllBtn');
-    const convertBtn = document.getElementById('convertBtn');
-    const mobileConvertBtn = document.getElementById('mobileConvertBtn');
-    const stickyCount = document.getElementById('stickyCount');
-
-    let queuedFiles = [];
-
-    const fmtSize = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
-
-    function renderQueue() {
-      fileList.innerHTML = '';
-      queuedFiles.forEach((item, idx) => {
-        const row = document.createElement('div');
-        row.className = 'file-item';
-        row.innerHTML = `
-          <img class="file-thumb" src="${item.url}" alt="">
-          <div class="file-meta">
-            <div class="file-name"></div>
-            <div class="file-size">${fmtSize(item.file.size)}</div>
+  <!-- ==================== 11. MULTI-STEP EXPRESS CHECKOUT MODAL ==================== -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div class="relative w-full max-w-2xl bg-white dark:bg-darkcard rounded-3xl overflow-hidden shadow-2xl border border-black/10 dark:border-white/10 max-h-[92vh] flex flex-col">
+      <!-- Checkout Header & Step Indicator -->
+      <div class="p-5 border-b border-black/8 dark:border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="font-extrabold text-lg tracking-tighter">KOVA<span class="text-vermilion">.</span></span>
+          <div id="checkout-steps-indicator" class="flex items-center gap-2 text-xs font-mono">
+            <!-- Rendered via JS -->
           </div>
-          <button type="button" class="file-remove" aria-label="Remove file">&times;</button>
+        </div>
+        <button onclick="closeCheckout()" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10" aria-label="Close Checkout">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Checkout Dynamic Body -->
+      <div id="checkout-body" class="flex-1 overflow-y-auto p-6"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 12. TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CURATED PRODUCT CATALOG (12 Products across 4 Categories)
+    // =========================================================================
+    const PRODUCTS = [
+      {
+        id: 'kv-el-01',
+        sku: 'KV-EL-01',
+        name: 'Studio ANC Wireless Headphones',
+        category: 'Electronics',
+        priceUSD: 289,
+        compareAtUSD: 349,
+        rating: 4.9,
+        reviews: 312,
+        badge: 'Bestseller',
+        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+        colors: [{ name: 'Obsidian Black', hex: '#18181B' }, { name: 'Warm Sand', hex: '#D6CFC2' }, { name: 'Slate Silver', hex: '#94A3B8' }],
+        options: ['Standard', 'Studio Pro (+DAC)'],
+        description: 'Precision-tuned 40mm beryllium drivers with adaptive 45dB active noise cancellation and 42-hour battery life.',
+        specs: ['Adaptive 45dB Hybrid ANC', '42-Hour Battery + USB-C Fast Charge', 'Multipoint Bluetooth 5.3 & Lossless USB']
+      },
+      {
+        id: 'kv-el-02',
+        sku: 'KV-EL-02',
+        name: 'Low-Profile Mechanical Keyboard',
+        category: 'Electronics',
+        priceUSD: 179,
+        compareAtUSD: null,
+        rating: 4.8,
+        reviews: 184,
+        badge: 'New',
+        image: 'https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=800&q=80',
+        colors: [{ name: 'Anodized Charcoal', hex: '#27272A' }, { name: 'Chalk White', hex: '#F4F4F0' }],
+        options: ['Tactile Brown', 'Linear Red'],
+        description: 'Ultra-slim CNC-machined 75% aluminum chassis with gasket-mounted hot-swappable low-profile switches.',
+        specs: ['CNC 6063 Aluminum Frame', 'Tri-Mode: 2.4GHz, BT 5.1, USB-C', 'Mac & Windows Keycaps Included']
+      },
+      {
+        id: 'kv-el-03',
+        sku: 'KV-EL-03',
+        name: 'Architectural Smart Desk Lamp',
+        category: 'Electronics',
+        priceUSD: 129,
+        compareAtUSD: 159,
+        rating: 4.7,
+        reviews: 96,
+        badge: '-19%',
+        image: 'https://images.unsplash.com/photo-1534073828943-f801091bb18c?auto=format&fit=crop&w=800&q=80',
+        colors: [{ name: 'Matte Black', hex: '#111111' }, { name: 'Brushed Brass', hex: '#B89B5E' }],
+        options: ['Standard Base', 'Desk Clamp'],
+        description: 'Cantilevered aluminum task lighting with CRI 97+ museum-grade LEDs and seamless rotary dimming.',
+        specs: ['CRI 97+ Zero-Flicker LED', '2700K–6500K Tunable Color Temp', 'Integrated 15W Qi2 Wireless Pad']
+      },
+      {
+        id: 'kv-el-04',
+        sku: 'KV-EL-04',
+        name: '100W GaN USB-C Charger',
+        category: 'Electronics',
+        priceUSD: 68,
+        compareAtUSD: null,
+        rating: 4.9,
+        reviews: 420,
+        badge: 'Bestseller',
+        image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80',
+        colors: [{ name: 'Graphite', hex: '#3F3F46' }, { name: 'Ceramic White', hex: '#EFEFED' }],
+        options: ['US/IN Plug', 'Global Travel Kit'],
+        description: 'Pocket-sized 4-port Gallium Nitride power brick capable of fast-charging two laptops simultaneously.',
+        specs: ['3x USB-C PD 3.1 + 1x USB-A', 'ThermalShield Real-Time Cooling', '45% Smaller Than Stock Bricks']
+      },
+      {
+        id: 'kv-ap-01',
+        sku: 'KV-AP-01',
+        name: 'Heavyweight Merino Hoodie',
+        category: 'Apparel',
+        priceUSD: 145,
+        compareAtUSD: 175,
+        rating: 4.8,
+        reviews: 152,
+        badge: '-17%',
+        image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80',
+        colors: [{ name: 'Heather Ash', hex: '#A1A1AA' }, { name: 'Deep Ink', hex: '#18181B' }, { name: 'Moss Olive', hex: '#4B5546' }],
+        options: ['S', 'M', 'L', 'XL'],
+        description: '420gsm Australian merino-cotton double-knit fleece with a structured drop-shoulder silhouette.',
+        specs: ['420gsm Merino-Cotton Loopback', 'Naturally Odor & Wrinkle Resistant', 'Double-Lined Structured Hood']
+      },
+      {
+        id: 'kv-ap-02',
+        sku: 'KV-AP-02',
+        name: 'Weatherproof Technical Shell Jacket',
+        category: 'Apparel',
+        priceUSD: 265,
+        compareAtUSD: null,
+        rating: 4.9,
+        reviews: 88,
+        badge: 'Low Stock',
+        image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80',
+        colors: [{ name: 'Carbon Black', hex: '#141416' }, { name: 'Storm Slate', hex: '#475569' }],
+        options: ['S', 'M', 'L', 'XL'],
+        description: '3-layer breathable waterproof membrane with taped seams and AquaGuard zippers for urban downpours.',
+        specs: ['20,000mm Waterproof Rating', 'YKK AquaGuard Sealed Zippers', 'Packable Into Internal Chest Pocket']
+      },
+      {
+        id: 'kv-ap-03',
+        sku: 'KV-AP-03',
+        name: 'Minimalist Court Leather Sneakers',
+        category: 'Apparel',
+        priceUSD: 185,
+        compareAtUSD: 220,
+        rating: 4.7,
+        reviews: 210,
+        badge: '-16%',
+        image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80',
+        colors: [{ name: 'Triple White', hex: '#F5F5F4' }, { name: 'Obsidian', hex: '#1C1917' }, { name: 'Warm Clay', hex: '#C2A890' }],
+        options: ['UK 7', 'UK 8', 'UK 9', 'UK 10'],
+        description: 'Hand-stitched full-grain Italian nappa leather upper resting on a cushioned Margom natural rubber cupsole.',
+        specs: ['Full-Grain LWG Certified Leather', 'Ortholite Cushioning Footbed', 'Waxed Cotton Laces']
+      },
+      {
+        id: 'kv-hm-01',
+        sku: 'KV-HM-01',
+        name: 'Precision Pour-Over Coffee Set',
+        category: 'Home',
+        priceUSD: 94,
+        compareAtUSD: null,
+        rating: 4.9,
+        reviews: 167,
+        badge: 'New',
+        image: 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=800&q=80',
+        colors: [{ name: 'Matte Obsidian', hex: '#18181B' }, { name: 'Porcelain', hex: '#E7E5E4' }],
+        options: ['600ml Carafe', '900ml Carafe'],
+        description: 'Double-walled borosilicate glass server paired with a ribbed ceramic dripper for clean, balanced extraction.',
+        specs: ['Thermal Borosilicate Glass', 'Ribbed Ceramic Cone Dripper', 'Includes 40 Unbleached Filters']
+      },
+      {
+        id: 'kv-hm-02',
+        sku: 'KV-HM-02',
+        name: 'Matte Ceramic Aroma Diffuser',
+        category: 'Home',
+        priceUSD: 78,
+        compareAtUSD: 95,
+        rating: 4.6,
+        reviews: 134,
+        badge: '-18%',
+        image: 'https://images.unsplash.com/photo-1602928321679-560bb453f190?auto=format&fit=crop&w=800&q=80',
+        colors: [{ name: 'Stone White', hex: '#EAE8E3' }, { name: 'Terracotta', hex: '#C86D51' }, { name: 'Charcoal', hex: '#292524' }],
+        options: ['Diffuser Only', '+ Cedarwood Oil'],
+        description: 'Hand-finished stoneware ultrasonic diffuser that scents up to 500 sq ft with whisper-quiet mist.',
+        specs: ['Hand-Finished Matte Stoneware', '4-Hour Continuous / 8-Hour Intermittent', 'Auto Shut-Off Safety Sensor']
+      },
+      {
+        id: 'kv-hm-03',
+        sku: 'KV-HM-03',
+        name: 'HEPA Smart Air Purifier',
+        category: 'Home',
+        priceUSD: 239,
+        compareAtUSD: 279,
+        rating: 4.8,
+        reviews: 109,
+        badge: '-14%',
+        image: 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?auto=format&fit=crop&w=800&q=80',
+        colors: [{ name: 'Nordic White', hex: '#F4F4F5' }, { name: 'Matte Graphite', hex: '#27272A' }],
+        options: ['Standard (500 sq ft)', 'Pro (900 sq ft)'],
+        description: 'Cylindrical 360° intake purifier with medical-grade H13 True HEPA and activated carbon filtration.',
+        specs: ['Captures 99.97% of 0.3µm Particles', '21dB Whisper Sleep Mode', 'Real-Time PM2.5 Laser Sensor']
+      },
+      {
+        id: 'kv-cr-01',
+        sku: 'KV-CR-01',
+        name: 'Ballistic Tech Daypack',
+        category: 'Carry',
+        priceUSD: 189,
+        compareAtUSD: null,
+        rating: 4.9,
+        reviews: 276,
+        badge: 'Bestseller',
+        image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80',
+        colors: [{ name: 'Ballistic Black', hex: '#111111' }, { name: 'Ranger Olive', hex: '#3F4A3C' }],
+        options: ['20L Compact', '26L Travel'],
+        description: '1680D Cordura ballistic nylon pack with suspended 16" laptop vault, magnetic sternum strap, and luggage pass-through.',
+        specs: ['1680D Waterproof Cordura Nylon', 'Suspended 16" Laptop Compartment', 'Hidden Passport & AirTag Pocket']
+      },
+      {
+        id: 'kv-cr-02',
+        sku: 'KV-CR-02',
+        name: 'Titanium Vacuum Flask',
+        category: 'Carry',
+        priceUSD: 50,
+        compareAtUSD: 62,
+        rating: 4.8,
+        reviews: 198,
+        badge: '-19%',
+        image: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=800&q=80',
+        colors: [{ name: 'Raw Titanium', hex: '#9CA3AF' }, { name: 'Matte Black', hex: '#18181B' }, { name: 'Vermilion', hex: '#FF4D1C' }],
+        options: ['500ml', '750ml'],
+        description: 'Featherweight Grade-1 titanium vacuum flask that leaves zero metallic aftertaste and keeps drinks cold for 24h.',
+        specs: ['Pure Grade-1 Titanium Interior', '24h Cold / 12h Hot Insulation', 'Leakproof Silicone-Sealed Cap']
+      }
+    ];
+
+    const CATEGORIES = [
+      { id: 'Electronics', title: 'Electronics', subtitle: 'Audio, desk & power', img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80' },
+      { id: 'Apparel', title: 'Apparel', subtitle: 'Merino, shells & footwear', img: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80' },
+      { id: 'Home', title: 'Home & Living', subtitle: 'Coffee, air & ambiance', img: 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=600&q=80' },
+      { id: 'Carry', title: 'Everyday Carry', subtitle: 'Packs & titanium gear', img: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80' }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT (with localStorage persistence)
+    // =========================================================================
+    const INR_RATE = 84;
+    const FREE_SHIP_USD = 100;
+
+    const state = {
+      currency: localStorage.getItem('kova_currency') || 'USD',
+      theme: localStorage.getItem('kova_theme') || 'light',
+      category: 'All',
+      search: '',
+      maxPriceUSD: 400,
+      saleOnly: false,
+      activeColors: {}, // { productId: colorIndex }
+      cart: JSON.parse(localStorage.getItem('kova_cart') || '[]'),
+      wishlist: JSON.parse(localStorage.getItem('kova_wishlist') || '[]'),
+      promoCode: null, // 'KOVA15' | 'SAVE20'
+      checkout: {
+        step: 1,
+        shippingMethod: 'standard', // 'standard' ($0 over $100 else $12) | 'express' ($18)
+        paymentMethod: 'card', // 'card' | 'upi' | 'cod'
+        form: { name: '', email: '', address: '', city: '' },
+        lastOrder: null
+      }
+    };
+
+    PRODUCTS.forEach(p => { state.activeColors[p.id] = 0; });
+
+    function persistState() {
+      localStorage.setItem('kova_cart', JSON.stringify(state.cart));
+      localStorage.setItem('kova_wishlist', JSON.stringify(state.wishlist));
+      localStorage.setItem('kova_currency', state.currency);
+      localStorage.setItem('kova_theme', state.theme);
+    }
+
+    // =========================================================================
+    // 3. CURRENCY, THEME & TOAST UTILITIES
+    // =========================================================================
+    function formatMoney(usd) {
+      if (state.currency === 'INR') {
+        return `₹${Math.round(usd * INR_RATE).toLocaleString('en-IN')}`;
+      }
+      return `$${Number(usd).toFixed(2)}`;
+    }
+
+    function formatMoneyShort(usd) {
+      if (state.currency === 'INR') {
+        return `₹${Math.round(usd * INR_RATE).toLocaleString('en-IN')}`;
+      }
+      return `$${Math.round(usd)}`;
+    }
+
+    function toggleCurrency() {
+      state.currency = state.currency === 'USD' ? 'INR' : 'USD';
+      persistState();
+      syncCurrencyUI();
+      showToast(`Currency switched to ${state.currency}`);
+    }
+
+    function syncCurrencyUI() {
+      document.getElementById('currency-btn').textContent = state.currency === 'USD' ? 'USD $' : 'INR ₹';
+      document.getElementById('announce-threshold').textContent = formatMoneyShort(FREE_SHIP_USD);
+      document.getElementById('price-slider-val').textContent = formatMoneyShort(state.maxPriceUSD);
+      document.getElementById('bundle-sale-price').textContent = formatMoney(422.40);
+      document.getElementById('bundle-orig-price').textContent = formatMoney(528.00);
+      renderCatalog();
+      renderWishlist();
+      renderCart();
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      persistState();
+      showToast(`${state.theme === 'dark' ? 'Dark' : 'Light'} mode enabled`);
+    }
+
+    function showToast(msg, type = 'default') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const style = type === 'error'
+        ? 'bg-red-600 text-white'
+        : 'bg-obsidian dark:bg-white text-white dark:text-obsidian';
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 transform translate-y-4 opacity-0 transition-all duration-300 ${style}`;
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${type === 'error' ? 'bg-white' : 'bg-vermilion'}"></span><span>${msg}</span>`;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-4', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function dismissAnnouncement() {
+      document.getElementById('announcement-bar').classList.add('hidden');
+    }
+
+    function copyPromoCode(code) {
+      const temp = document.createElement('input');
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      temp.remove();
+      showToast(`Promo code ${code} copied!`);
+    }
+
+    // =========================================================================
+    // 4. LIVE FLASH SALE COUNTDOWN TIMER
+    // =========================================================================
+    let flashSeconds = 4 * 3600 + 38 * 60 + 52;
+    function startFlashTimer() {
+      setInterval(() => {
+        flashSeconds = flashSeconds > 0 ? flashSeconds - 1 : 4 * 3600;
+        const h = String(Math.floor(flashSeconds / 3600)).padStart(2, '0');
+        const m = String(Math.floor((flashSeconds % 3600) / 60)).padStart(2, '0');
+        const s = String(flashSeconds % 60).padStart(2, '0');
+        document.getElementById('timer-hours').textContent = h;
+        document.getElementById('timer-mins').textContent = m;
+        document.getElementById('timer-secs').textContent = s;
+      }, 1000);
+    }
+
+    // =========================================================================
+    // 5. CATEGORY STRIP & CATALOG RENDERING
+    // =========================================================================
+    function renderCategoryBento() {
+      const el = document.getElementById('category-bento');
+      el.innerHTML = CATEGORIES.map(cat => {
+        const count = PRODUCTS.filter(p => p.category === cat.id).length;
+        return `
+          <button onclick="navFilter('${cat.id}')" class="relative rounded-2xl overflow-hidden h-36 sm:h-44 text-left p-4 flex flex-col justify-end group img-fallback-bg border border-black/8 dark:border-white/10 shadow-sm hover:shadow-lg transition-all">
+            <img src="${cat.img}" alt="${cat.title}" onerror="this.style.display='none';" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+            <div class="relative z-10 text-white">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-white/75">${count} Items</span>
+              <h3 class="font-bold text-base sm:text-lg leading-tight">${cat.title}</h3>
+              <p class="text-[11px] text-white/70 hidden sm:block">${cat.subtitle}</p>
+            </div>
+          </button>
         `;
-        row.querySelector('.file-name').textContent = item.file.name;
-        row.querySelector('.file-remove').addEventListener('click', () => {
-          URL.revokeObjectURL(item.url);
-          queuedFiles.splice(idx, 1);
-          renderQueue();
-        });
-        fileList.appendChild(row);
-      });
-
-      const n = queuedFiles.length;
-      queueHeader.classList.toggle('visible', n > 0);
-      queueCount.textContent = `${n} file${n === 1 ? '' : 's'} ready`;
-      stickyCount.textContent = `${n} file${n === 1 ? '' : 's'}`;
-
-      const disabled = n === 0;
-      convertBtn.disabled = disabled;
-      mobileConvertBtn.disabled = disabled;
-      convertBtn.textContent = n ? `Convert ${n} Image${n === 1 ? '' : 's'}` : 'Convert Images';
-      mobileConvertBtn.textContent = n ? `Convert (${n})` : 'Convert Now';
+      }).join('');
     }
 
-    function addFiles(list) {
-      Array.from(list).forEach(file => {
-        queuedFiles.push({ file, url: URL.createObjectURL(file) });
-      });
-      renderQueue();
+    function renderCatalogCategoryPills() {
+      const cats = ['All', 'Electronics', 'Apparel', 'Home', 'Carry'];
+      document.getElementById('catalog-cat-pills').innerHTML = cats.map(c => {
+        const active = state.category === c;
+        return `
+          <button onclick="setCategory('${c}')" class="px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+            active
+              ? 'bg-obsidian dark:bg-white text-white dark:text-obsidian'
+              : 'bg-offwhite dark:bg-darkbg text-obsidian/70 dark:text-white/70 hover:text-obsidian dark:hover:text-white'
+          }">${c}</button>
+        `;
+      }).join('');
     }
 
-    dropZone.addEventListener('click', () => fileInput.click());
-    dropZone.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
-    });
-    fileInput.addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
-    ['dragover', 'dragenter'].forEach(ev => dropZone.addEventListener(ev, e => {
-      e.preventDefault(); dropZone.classList.add('dragover');
-    }));
-    ['dragleave', 'drop'].forEach(ev => dropZone.addEventListener(ev, e => {
-      e.preventDefault(); dropZone.classList.remove('dragover');
-    }));
-    dropZone.addEventListener('drop', e => {
-      if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
-    });
-    document.addEventListener('paste', e => {
-      const files = Array.from(e.clipboardData?.files || []);
-      if (files.length) addFiles(files);
-    });
-    clearAllBtn.addEventListener('click', () => {
-      queuedFiles.forEach(i => URL.revokeObjectURL(i.url));
-      queuedFiles = [];
-      renderQueue();
-    });
+    function setCategory(cat) {
+      state.category = cat;
+      renderCatalogCategoryPills();
+      renderCatalog();
+    }
 
-    // ---- HOOK: Connect Your Existing Conversion Worker Here ----
-    function startConversion() {
-      if (!queuedFiles.length) return;
-      const options = {
-        format: formatSelect.value,
-        quality: Number(document.getElementById('qualitySlider').value) / 100,
-        resizeMode: document.getElementById('resizeMode').value,
-        maxSize: Number(document.getElementById('maxSize').value),
-        targetKb: Number(document.getElementById('targetKb').value) || null,
-        colorTolerance: Number(document.getElementById('colorTolerance').value),
-        filterPreset: document.getElementById('filterPreset').value,
-        brightness: Number(document.getElementById('brightness').value),
-        contrast: Number(document.getElementById('contrast').value),
-        wmText: document.getElementById('wmText').value.trim(),
-        logoScale: Number(document.getElementById('logoScale').value) / 100,
-        wmPosition: document.getElementById('wmPosition').value,
-        filePrefix: document.getElementById('filePrefix').value,
-        zip: document.getElementById('zipToggle').checked,
-        stripExif: document.getElementById('stripExif').checked
+    function navFilter(cat) {
+      setCategory(cat);
+      document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function filterOnSaleAndScroll() {
+      state.saleOnly = true;
+      document.getElementById('sale-toggle').checked = true;
+      renderCatalog();
+      document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function handlePriceSlider(val) {
+      state.maxPriceUSD = Number(val);
+      document.getElementById('price-slider-val').textContent = formatMoneyShort(state.maxPriceUSD);
+      renderCatalog();
+    }
+
+    function toggleSaleOnly(checked) {
+      state.saleOnly = checked;
+      renderCatalog();
+    }
+
+    function resetAllFilters() {
+      state.category = 'All';
+      state.search = '';
+      state.maxPriceUSD = 400;
+      state.saleOnly = false;
+      document.getElementById('desktop-search').value = '';
+      document.getElementById('mobile-search').value = '';
+      document.getElementById('price-slider').value = 400;
+      document.getElementById('price-slider-val').textContent = formatMoneyShort(400);
+      document.getElementById('sale-toggle').checked = false;
+      document.getElementById('sort-select').value = 'featured';
+      renderCatalogCategoryPills();
+      renderCatalog();
+    }
+
+    function selectCardColor(productId, colorIdx, event) {
+      event.stopPropagation();
+      state.activeColors[productId] = colorIdx;
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const sort = document.getElementById('sort-select').value;
+      const q = state.search.trim().toLowerCase();
+
+      let list = PRODUCTS.filter(p => {
+        if (state.category !== 'All' && p.category !== state.category) return false;
+        if (p.priceUSD > state.maxPriceUSD) return false;
+        if (state.saleOnly && !p.compareAtUSD) return false;
+        if (q && !p.name.toLowerCase().includes(q) && !p.category.toLowerCase().includes(q) && !p.sku.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (sort === 'price-asc') list.sort((a, b) => a.priceUSD - b.priceUSD);
+      if (sort === 'price-desc') list.sort((a, b) => b.priceUSD - a.priceUSD);
+      if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+
+      document.getElementById('catalog-count').textContent = `Showing ${list.length} of ${PRODUCTS.length} items`;
+      const grid = document.getElementById('product-grid');
+      const empty = document.getElementById('empty-state');
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(p => {
+        const isWished = state.wishlist.includes(p.id);
+        const colorIdx = state.activeColors[p.id] || 0;
+        const activeColor = p.colors[colorIdx];
+        const badgeStyle = p.badge && p.badge.startsWith('-')
+          ? 'bg-vermilion text-white'
+          : 'bg-obsidian/85 dark:bg-white/90 text-white dark:text-obsidian';
+
+        return `
+          <article class="group rounded-2xl bg-white dark:bg-darkcard border border-black/8 dark:border-white/10 overflow-hidden flex flex-col hover:shadow-xl transition-all duration-300">
+            <!-- Image -->
+            <div onclick="openQuickView('${p.id}')" class="relative aspect-[4/3] img-fallback-bg overflow-hidden cursor-pointer">
+              <img src="${p.image}" alt="${p.name}" onerror="this.style.display='none';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+
+              ${p.badge ? `<span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase ${badgeStyle}">${p.badge}</span>` : ''}
+
+              <button
+                onclick="event.stopPropagation(); toggleWishlist('${p.id}')"
+                aria-label="Toggle Wishlist"
+                class="absolute top-3 right-3 w-8 h-8 rounded-full backdrop-blur-md bg-white/85 dark:bg-darkbg/85 flex items-center justify-center shadow-sm hover:scale-110 transition-transform"
+              >
+                <svg class="w-4 h-4 ${isWished ? 'fill-vermilion text-vermilion' : 'text-obsidian dark:text-white'}" fill="${isWished ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Content -->
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between text-[11px] font-mono text-obsidian/50 dark:text-white/50">
+                  <span>${p.category}</span>
+                  <span>★ ${p.rating} (${p.reviews})</span>
+                </div>
+                <h3 onclick="openQuickView('${p.id}')" class="font-bold text-sm sm:text-base mt-1 cursor-pointer hover:text-vermilion transition-colors leading-snug">${p.name}</h3>
+
+                <!-- Color Swatches -->
+                <div class="flex items-center gap-1.5 mt-2.5">
+                  ${p.colors.map((c, idx) => `
+                    <button
+                      onclick="selectCardColor('${p.id}', ${idx}, event)"
+                      title="${c.name}"
+                      class="w-4 h-4 rounded-full border border-black/20 dark:border-white/25 transition-transform ${idx === colorIdx ? 'ring-2 ring-vermilion ring-offset-2 dark:ring-offset-darkcard scale-110' : 'opacity-75 hover:opacity-100'}"
+                      style="background-color: ${c.hex}"
+                    ></button>
+                  `).join('')}
+                  <span class="text-[10px] text-obsidian/50 dark:text-white/50 ml-1 truncate">${activeColor.name}</span>
+                </div>
+              </div>
+
+              <!-- Price + Buttons -->
+              <div class="pt-3 border-t border-black/6 dark:border-white/8 space-y-2.5">
+                <div class="flex items-baseline gap-2 font-mono">
+                  <span class="text-base font-bold">${formatMoney(p.priceUSD)}</span>
+                  ${p.compareAtUSD ? `<span class="text-xs line-through text-obsidian/40 dark:text-white/40">${formatMoney(p.compareAtUSD)}</span>` : ''}
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="openQuickView('${p.id}')" class="py-2 rounded-xl text-xs font-semibold border border-black/12 dark:border-white/15 hover:border-obsidian dark:hover:border-white transition-colors">
+                    Quick View
+                  </button>
+                  <button onclick="addToCart('${p.id}', '${activeColor.name}', '${p.options[0]}', 1)" class="py-2 rounded-xl text-xs font-semibold bg-obsidian dark:bg-white text-white dark:text-obsidian hover:bg-vermilion dark:hover:bg-vermilion dark:hover:text-white transition-colors active:scale-95">
+                    Add to Cart
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. QUICK-VIEW MODAL
+    // =========================================================================
+    let qvState = { productId: null, colorIdx: 0, optionIdx: 0, qty: 1 };
+
+    function openQuickView(productId) {
+      const p = PRODUCTS.find(x => x.id === productId);
+      if (!p) return;
+      qvState = {
+        productId,
+        colorIdx: state.activeColors[productId] || 0,
+        optionIdx: 0,
+        qty: 1
       };
-      console.log('Ready to convert:', queuedFiles.map(f => f.file.name), options);
-      // Call your existing Web Worker / batch conversion pipeline here.
+      renderQuickView();
+      const modal = document.getElementById('quickview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    convertBtn.addEventListener('click', startConversion);
-    mobileConvertBtn.addEventListener('click', startConversion);
+    function closeQuickView() {
+      const modal = document.getElementById('quickview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderQuickView() {
+      const p = PRODUCTS.find(x => x.id === qvState.productId);
+      if (!p) return;
+      const isWished = state.wishlist.includes(p.id);
+      const activeColor = p.colors[qvState.colorIdx];
+      const activeOption = p.options[qvState.optionIdx];
+
+      document.getElementById('quickview-body').innerHTML = `
+        <button onclick="closeQuickView()" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 dark:bg-darkbg/90 flex items-center justify-center shadow-md hover:scale-105 transition-transform">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+
+        <div class="grid grid-cols-1 md:grid-cols-2">
+          <div class="img-fallback-bg min-h-[280px] md:min-h-[460px] relative">
+            <img src="${p.image}" alt="${p.name}" onerror="this.style.display='none';" class="w-full h-full object-cover" />
+            <span class="absolute bottom-4 left-4 px-3 py-1 rounded-full bg-black/65 text-white font-mono text-[11px]">SKU: ${p.sku}</span>
+          </div>
+
+          <div class="p-6 sm:p-8 flex flex-col justify-between gap-5">
+            <div class="space-y-4">
+              <div>
+                <div class="flex items-center justify-between text-xs font-mono text-obsidian/55 dark:text-white/55">
+                  <span class="uppercase">${p.category}</span>
+                  <span>★ ${p.rating} (${p.reviews} reviews)</span>
+                </div>
+                <h2 class="text-2xl font-extrabold tracking-tight mt-1">${p.name}</h2>
+                <div class="flex items-baseline gap-2.5 font-mono mt-2">
+                  <span class="text-2xl font-bold">${formatMoney(p.priceUSD)}</span>
+                  ${p.compareAtUSD ? `<span class="text-sm line-through text-obsidian/40 dark:text-white/40">${formatMoney(p.compareAtUSD)}</span>` : ''}
+                </div>
+              </div>
+
+              <p class="text-xs sm:text-sm text-obsidian/70 dark:text-white/70 leading-relaxed">${p.description}</p>
+
+              <!-- Color Selector -->
+              <div>
+                <p class="text-xs font-semibold mb-2">Color: <span class="font-normal text-obsidian/65 dark:text-white/65">${activeColor.name}</span></p>
+                <div class="flex items-center gap-2.5">
+                  ${p.colors.map((c, i) => `
+                    <button onclick="qvState.colorIdx=${i}; renderQuickView();" class="w-6 h-6 rounded-full border border-black/20 dark:border-white/25 ${i === qvState.colorIdx ? 'ring-2 ring-vermilion ring-offset-2 dark:ring-offset-darkcard' : ''}" style="background-color:${c.hex}" title="${c.name}"></button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Size / Edition Selector -->
+              <div>
+                <p class="text-xs font-semibold mb-2">Option / Size:</p>
+                <div class="flex flex-wrap gap-2">
+                  ${p.options.map((opt, i) => `
+                    <button onclick="qvState.optionIdx=${i}; renderQuickView();" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                      i === qvState.optionIdx
+                        ? 'bg-obsidian dark:bg-white text-white dark:text-obsidian border-transparent'
+                        : 'border-black/15 dark:border-white/15 hover:border-obsidian'
+                    }">${opt}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Key Specs -->
+              <ul class="space-y-1.5 pt-2 border-t border-black/8 dark:border-white/10">
+                ${p.specs.map(s => `<li class="text-xs text-obsidian/75 dark:text-white/75 flex items-center gap-2"><span class="text-vermilion font-bold">✓</span>${s}</li>`).join('')}
+              </ul>
+            </div>
+
+            <!-- Quantity & Actions -->
+            <div class="space-y-2.5 pt-2">
+              <div class="flex items-center gap-3">
+                <div class="flex items-center border border-black/15 dark:border-white/15 rounded-full px-2 py-1">
+                  <button onclick="qvState.qty=Math.max(1,qvState.qty-1); renderQuickView();" class="w-7 h-7 rounded-full hover:bg-black/5 dark:hover:bg-white/10 font-bold">−</button>
+                  <span class="font-mono text-xs font-bold w-8 text-center">${qvState.qty}</span>
+                  <button onclick="qvState.qty++; renderQuickView();" class="w-7 h-7 rounded-full hover:bg-black/5 dark:hover:bg-white/10 font-bold">+</button>
+                </div>
+                <button onclick="addToCart('${p.id}', '${activeColor.name}', '${activeOption}', qvState.qty); closeQuickView();" class="flex-1 py-3 rounded-full bg-obsidian dark:bg-white text-white dark:text-obsidian text-xs font-semibold hover:opacity-90 active:scale-95 transition-all">
+                  Add to Cart &bull; ${formatMoney(p.priceUSD * qvState.qty)}
+                </button>
+                <button onclick="toggleWishlist('${p.id}'); renderQuickView();" class="p-3 rounded-full border border-black/15 dark:border-white/15 hover:border-vermilion transition-colors" aria-label="Wishlist">
+                  <svg class="w-4 h-4 ${isWished ? 'fill-vermilion text-vermilion' : ''}" fill="${isWished ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                </button>
+              </div>
+              <button onclick="buyNow('${p.id}', '${activeColor.name}', '${activeOption}', qvState.qty)" class="w-full py-3 rounded-full bg-vermilion text-white text-xs font-semibold hover:opacity-95 active:scale-95 transition-all">
+                Buy Now — Express Checkout
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buyNow(id, color, option, qty) {
+      addToCart(id, color, option, qty, true);
+      closeQuickView();
+      openCheckout();
+    }
+
+    // =========================================================================
+    // 7. WISHLIST DRAWER
+    // =========================================================================
+    function toggleWishlist(productId) {
+      const idx = state.wishlist.indexOf(productId);
+      if (idx > -1) {
+        state.wishlist.splice(idx, 1);
+        showToast('Removed from Wishlist');
+      } else {
+        state.wishlist.push(productId);
+        showToast('Saved to Wishlist');
+      }
+      persistState();
+      renderCatalog();
+      renderWishlist();
+    }
+
+    function openWishlist() {
+      renderWishlist();
+      document.getElementById('wishlist-backdrop').classList.remove('hidden');
+      document.getElementById('wishlist-drawer').classList.remove('translate-x-full');
+    }
+
+    function closeWishlist() {
+      document.getElementById('wishlist-backdrop').classList.add('hidden');
+      document.getElementById('wishlist-drawer').classList.add('translate-x-full');
+    }
+
+    function renderWishlist() {
+      const badge = document.getElementById('wishlist-badge');
+      badge.textContent = state.wishlist.length;
+      badge.classList.toggle('hidden', state.wishlist.length === 0);
+
+      const container = document.getElementById('wishlist-items');
+      if (state.wishlist.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-16 space-y-2">
+            <p class="text-3xl">♡</p>
+            <p class="font-bold text-sm">Your wishlist is empty</p>
+            <p class="text-xs text-obsidian/55 dark:text-white/55">Tap the heart on any item to save it for later.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.wishlist.map(id => {
+        const p = PRODUCTS.find(x => x.id === id);
+        if (!p) return '';
+        return `
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-offwhite dark:bg-darkbg border border-black/6 dark:border-white/8">
+            <img src="${p.image}" alt="${p.name}" onerror="this.style.display='none';" class="w-16 h-16 rounded-xl object-cover img-fallback-bg shrink-0" />
+            <div class="flex-1 min-w-0">
+              <h4 class="font-bold text-xs truncate">${p.name}</h4>
+              <p class="font-mono text-xs font-bold text-vermilion mt-0.5">${formatMoney(p.priceUSD)}</p>
+              <div class="flex items-center gap-2 mt-2">
+                <button onclick="addToCart('${p.id}', '${p.colors[0].name}', '${p.options[0]}', 1); toggleWishlist('${p.id}');" class="px-3 py-1 rounded-full bg-obsidian dark:bg-white text-white dark:text-obsidian text-[11px] font-semibold">Move to Cart</button>
+                <button onclick="toggleWishlist('${p.id}')" class="text-[11px] text-obsidian/55 dark:text-white/55 hover:text-vermilion">Remove</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. CART LOGIC & SMART DRAWER
+    // =========================================================================
+    function addToCart(productId, color, option, qty = 1, silent = false) {
+      const p = PRODUCTS.find(x => x.id === productId);
+      if (!p) return;
+      const key = `${productId}__${color}__${option}`;
+      const existing = state.cart.find(c => c.key === key);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        state.cart.push({
+          key,
+          id: p.id,
+          name: p.name,
+          variant: `${color} / ${option}`,
+          priceUSD: p.priceUSD,
+          image: p.image,
+          qty
+        });
+      }
+      persistState();
+      renderCart();
+      animateCartBadge();
+      if (!silent) showToast(`Added ${p.name} to cart`);
+    }
+
+    function addBundleToCart() {
+      const key = 'bundle_work_travel';
+      const existing = state.cart.find(c => c.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({
+          key,
+          id: 'bundle-wt',
+          name: 'Work & Travel Kit (20% Bundle)',
+          variant: 'Headphones + Daypack + Flask',
+          priceUSD: 422.40,
+          image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=400&q=80',
+          qty: 1
+        });
+      }
+      persistState();
+      renderCart();
+      openCart();
+      showToast('Work & Travel Kit added with 20% savings!');
+    }
+
+    function updateCartQty(key, delta) {
+      const idx = state.cart.findIndex(c => c.key === key);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      persistState();
+      renderCart();
+    }
+
+    function removeCartItem(key) {
+      state.cart = state.cart.filter(c => c.key !== key);
+      persistState();
+      renderCart();
+    }
+
+    function animateCartBadge() {
+      const b = document.getElementById('cart-badge');
+      b.classList.add('scale-125');
+      setTimeout(() => b.classList.remove('scale-125'), 200);
+    }
+
+    function getCartTotals() {
+      const subtotal = state.cart.reduce((sum, item) => sum + item.priceUSD * item.qty, 0);
+      let discount = 0;
+      if (state.promoCode === 'KOVA15') {
+        discount = subtotal * 0.15;
+      } else if (state.promoCode === 'SAVE20' && subtotal >= 150) {
+        discount = 20;
+      }
+      const afterDiscount = Math.max(0, subtotal - discount);
+      const isExpress = state.checkout.shippingMethod === 'express';
+      const shipping = subtotal === 0 ? 0 : (isExpress ? 18 : (subtotal >= FREE_SHIP_USD ? 0 : 12));
+      const tax = afterDiscount * 0.08;
+      const total = afterDiscount + shipping + tax;
+      return { subtotal, discount, shipping, tax, total };
+    }
+
+    function applyPromoCode() {
+      const input = document.getElementById('cart-promo-input');
+      const code = (input?.value || '').trim().toUpperCase();
+      const { subtotal } = getCartTotals();
+
+      if (code === 'KOVA15') {
+        state.promoCode = 'KOVA15';
+        showToast('KOVA15 applied — 15% off!');
+      } else if (code === 'SAVE20') {
+        if (subtotal < 150) {
+          showToast(`SAVE20 requires an order over ${formatMoneyShort(150)}`, 'error');
+          return;
+        }
+        state.promoCode = 'SAVE20';
+        showToast(`SAVE20 applied — ${formatMoneyShort(20)} off!`);
+      } else {
+        showToast('Invalid code. Try KOVA15 or SAVE20.', 'error');
+        return;
+      }
+      renderCart();
+    }
+
+    function removePromoCode() {
+      state.promoCode = null;
+      renderCart();
+      showToast('Promo code removed');
+    }
+
+    function openCart() {
+      renderCart();
+      document.getElementById('cart-backdrop').classList.remove('hidden');
+      document.getElementById('cart-drawer').classList.remove('translate-x-full');
+    }
+
+    function closeCart() {
+      document.getElementById('cart-backdrop').classList.add('hidden');
+      document.getElementById('cart-drawer').classList.add('translate-x-full');
+    }
+
+    function renderCart() {
+      const count = state.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('cart-badge').textContent = count;
+      document.getElementById('cart-drawer-count').textContent = count;
+
+      const { subtotal, discount, shipping, tax, total } = getCartTotals();
+      const rem = Math.max(0, FREE_SHIP_USD - subtotal);
+      const pct = Math.min(100, Math.round((subtotal / FREE_SHIP_USD) * 100));
+
+      document.getElementById('shipping-progress-bar').style.width = `${pct}%`;
+      document.getElementById('shipping-progress-text').textContent = rem === 0 && subtotal > 0
+        ? '✓ You unlocked Free Express Shipping!'
+        : `Add ${formatMoney(rem)} more for Free Express Shipping`;
+
+      const listEl = document.getElementById('cart-items-container');
+      const footerEl = document.getElementById('cart-footer');
+
+      if (state.cart.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-16 space-y-2">
+            <p class="text-4xl">🛍️</p>
+            <p class="font-bold text-sm">Your cart is empty</p>
+            <p class="text-xs text-obsidian/55 dark:text-white/55">Explore our catalog or grab the 20%-off Work &amp; Travel Kit.</p>
+          </div>
+        `;
+        footerEl.innerHTML = `
+          <button onclick="closeCart()" class="w-full py-3 rounded-full bg-obsidian dark:bg-white text-white dark:text-obsidian text-xs font-semibold">Continue Shopping</button>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = state.cart.map(item => `
+        <div class="flex items-center gap-3 p-3 rounded-2xl bg-offwhite dark:bg-darkbg border border-black/6 dark:border-white/8">
+          <img src="${item.image}" alt="${item.name}" onerror="this.style.display='none';" class="w-16 h-16 rounded-xl object-cover img-fallback-bg shrink-0" />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="font-bold text-xs leading-snug truncate">${item.name}</h4>
+              <button onclick="removeCartItem('${item.key}')" class="text-obsidian/40 dark:text-white/40 hover:text-vermilion text-xs">✕</button>
+            </div>
+            <p class="text-[11px] text-obsidian/55 dark:text-white/55 truncate">${item.variant}</p>
+            <div class="flex items-center justify-between mt-2">
+              <div class="flex items-center gap-1.5 bg-white dark:bg-darkcard rounded-full px-2 py-0.5 border border-black/10 dark:border-white/10">
+                <button onclick="updateCartQty('${item.key}', -1)" class="w-5 h-5 font-bold text-xs">−</button>
+                <span class="font-mono text-xs font-bold min-w-[16px] text-center">${item.qty}</span>
+                <button onclick="updateCartQty('${item.key}', 1)" class="w-5 h-5 font-bold text-xs">+</button>
+              </div>
+              <span class="font-mono text-xs font-bold">${formatMoney(item.priceUSD * item.qty)}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      footerEl.innerHTML = `
+        <!-- Promo Code Box -->
+        <div>
+          ${state.promoCode ? `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs">
+              <span class="font-mono font-bold text-emerald-700 dark:text-emerald-400">Code ${state.promoCode} applied</span>
+              <button onclick="removePromoCode()" class="text-xs font-semibold text-vermilion hover:underline">Remove</button>
+            </div>
+          ` : `
+            <div class="flex gap-2">
+              <input id="cart-promo-input" type="text" placeholder="Promo: KOVA15 or SAVE20" class="flex-1 px-3 py-2 rounded-xl text-xs bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-vermilion/40 font-mono uppercase" />
+              <button onclick="applyPromoCode()" class="px-4 py-2 rounded-xl bg-obsidian dark:bg-white text-white dark:text-obsidian text-xs font-semibold">Apply</button>
+            </div>
+          `}
+        </div>
+
+        <!-- Itemized Totals -->
+        <div class="space-y-1.5 text-xs pt-1">
+          <div class="flex justify-between text-obsidian/65 dark:text-white/65"><span>Subtotal</span><span class="font-mono">${formatMoney(subtotal)}</span></div>
+          ${discount > 0 ? `<div class="flex justify-between text-emerald-600 dark:text-emerald-400 font-semibold"><span>Promo Discount</span><span class="font-mono">-${formatMoney(discount)}</span></div>` : ''}
+          <div class="flex justify-between text-obsidian/65 dark:text-white/65"><span>Shipping</span><span class="font-mono">${shipping === 0 ? 'FREE' : formatMoney(shipping)}</span></div>
+          <div class="flex justify-between text-obsidian/65 dark:text-white/65"><span>Estimated Tax (8%)</span><span class="font-mono">${formatMoney(tax)}</span></div>
+          <div class="flex justify-between text-sm font-bold pt-2 border-t border-black/10 dark:border-white/10">
+            <span>Total</span><span class="font-mono text-base">${formatMoney(total)}</span>
+          </div>
+        </div>
+
+        <button onclick="closeCart(); openCheckout();" class="w-full py-3.5 rounded-full bg-vermilion text-white text-xs font-semibold hover:opacity-95 active:scale-95 transition-all shadow-lg shadow-vermilion/20">
+          Proceed to Express Checkout &rarr;
+        </button>
+      `;
+    }
+
+    // =========================================================================
+    // 9. MULTI-STEP EXPRESS CHECKOUT MODAL
+    // =========================================================================
+    function openCheckout() {
+      if (state.cart.length === 0) {
+        showToast('Add an item to your cart first', 'error');
+        return;
+      }
+      state.checkout.step = 1;
+      renderCheckout();
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCheckout() {
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function formatCardNumber(input) {
+      let v = input.value.replace(/\D/g, '').substring(0, 16);
+      input.value = v.replace(/(.{4})/g, '$1 ').trim();
+    }
+
+    function renderCheckout() {
+      const step = state.checkout.step;
+      const stepsEl = document.getElementById('checkout-steps-indicator');
+      stepsEl.innerHTML = ['1. Shipping', '2. Payment', '3. Done'].map((label, i) => `
+        <span class="${i + 1 === step ? 'text-vermilion font-bold' : (i + 1 < step ? 'text-emerald-600 dark:text-emerald-400' : 'opacity-40')}">${label}</span>
+        ${i < 2 ? '<span class="opacity-30">/</span>' : ''}
+      `).join('');
+
+      const body = document.getElementById('checkout-body');
+      const { subtotal, discount, shipping, tax, total } = getCartTotals();
+
+      // STEP 1: SHIPPING
+      if (step === 1) {
+        body.innerHTML = `
+          <form onsubmit="submitShippingStep(event)" class="space-y-4">
+            <h3 class="text-lg font-bold">Shipping Information</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Full Name</label>
+                <input id="chk-name" type="text" required value="${state.checkout.form.name}" placeholder="Aarav Mehta" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-offwhite dark:bg-darkbg border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-vermilion/40" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Email Address</label>
+                <input id="chk-email" type="email" required value="${state.checkout.form.email}" placeholder="aarav@domain.com" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-offwhite dark:bg-darkbg border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-vermilion/40" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Street Address</label>
+              <input id="chk-address" type="text" required value="${state.checkout.form.address}" placeholder="402 Pali Hill, Bandra West" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-offwhite dark:bg-darkbg border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-vermilion/40" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">City &amp; Postal Code</label>
+              <input id="chk-city" type="text" required value="${state.checkout.form.city}" placeholder="Mumbai, 400050" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-offwhite dark:bg-darkbg border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-vermilion/40" />
+            </div>
+
+            <!-- Shipping Speed Radio Cards -->
+            <div class="pt-2">
+              <p class="text-xs font-semibold mb-2">Delivery Speed</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label onclick="state.checkout.shippingMethod='standard'; renderCheckout();" class="p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${state.checkout.shippingMethod === 'standard' ? 'border-vermilion bg-vermilion/5' : 'border-black/10 dark:border-white/10'}">
+                  <div class="flex justify-between text-xs font-bold">
+                    <span>Standard (3–5 Days)</span>
+                    <span class="font-mono">${subtotal >= FREE_SHIP_USD ? 'FREE' : formatMoney(12)}</span>
+                  </div>
+                  <p class="text-[11px] opacity-60 mt-1">Tracked courier delivery</p>
+                </label>
+                <label onclick="state.checkout.shippingMethod='express'; renderCheckout();" class="p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${state.checkout.shippingMethod === 'express' ? 'border-vermilion bg-vermilion/5' : 'border-black/10 dark:border-white/10'}">
+                  <div class="flex justify-between text-xs font-bold">
+                    <span>Express (1–2 Days)</span>
+                    <span class="font-mono">${formatMoney(18)}</span>
+                  </div>
+                  <p class="text-[11px] opacity-60 mt-1">Priority air dispatch</p>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 rounded-full bg-obsidian dark:bg-white text-white dark:text-obsidian text-xs font-semibold hover:opacity-90 active:scale-95 transition-all">
+              Continue to Payment &rarr;
+            </button>
+          </form>
+        `;
+        return;
+      }
+
+      // STEP 2: PAYMENT
+      if (step === 2) {
+        const pm = state.checkout.paymentMethod;
+        body.innerHTML = `
+          <form onsubmit="submitPaymentStep(event)" class="space-y-5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold">Payment Method</h3>
+              <button type="button" onclick="state.checkout.step=1; renderCheckout();" class="text-xs font-semibold text-vermilion hover:underline">&larr; Edit Shipping</button>
+            </div>
+
+            <!-- Payment Tabs -->
+            <div class="grid grid-cols-3 gap-2">
+              ${[
+                { id: 'card', label: 'Card' },
+                { id: 'upi', label: 'UPI / Instant' },
+                { id: 'cod', label: 'Cash on Delivery' }
+              ].map(t => `
+                <button type="button" onclick="state.checkout.paymentMethod='${t.id}'; renderCheckout();" class="py-2.5 rounded-xl text-xs font-semibold border transition-all ${
+                  pm === t.id ? 'bg-obsidian dark:bg-white text-white dark:text-obsidian border-transparent' : 'border-black/15 dark:border-white/15'
+                }">${t.label}</button>
+              `).join('')}
+            </div>
+
+            <!-- Payment Input Area -->
+            ${pm === 'card' ? `
+              <div class="space-y-3 p-4 rounded-2xl bg-offwhite dark:bg-darkbg border border-black/8 dark:border-white/10">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Card Number</label>
+                  <input type="text" required oninput="formatCardNumber(this)" placeholder="4242 4242 4242 4242" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-vermilion/40" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold mb-1">Expiry</label>
+                    <input type="text" required placeholder="09 / 29" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold mb-1">CVC</label>
+                    <input type="text" required maxlength="4" placeholder="123" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 focus:outline-none" />
+                  </div>
+                </div>
+              </div>
+            ` : pm === 'upi' ? `
+              <div class="p-4 rounded-2xl bg-offwhite dark:bg-darkbg border border-black/8 dark:border-white/10 space-y-2">
+                <label class="block text-xs font-semibold">UPI ID / VPA</label>
+                <input type="text" required placeholder="name@okaxis" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm bg-white dark:bg-darkcard border border-black/10 dark:border-white/10 focus:outline-none" />
+                <p class="text-[11px] opacity-60">Instant verification via GPay, PhonePe, or Apple Pay.</p>
+              </div>
+            ` : `
+              <div class="p-4 rounded-2xl bg-offwhite dark:bg-darkbg border border-black/8 dark:border-white/10 text-xs">
+                Pay with cash or UPI upon delivery at <strong>${state.checkout.form.address}</strong>.
+              </div>
+            `}
+
+            <!-- Collapsible Order Summary -->
+            <details class="rounded-2xl bg-offwhite dark:bg-darkbg border border-black/8 dark:border-white/10 p-4" open>
+              <summary class="text-xs font-bold cursor-pointer flex justify-between items-center">
+                <span>Order Summary (${state.cart.reduce((s,i)=>s+i.qty,0)} items)</span>
+                <span class="font-mono text-vermilion">${formatMoney(total)}</span>
+              </summary>
+              <div class="mt-3 pt-3 border-t border-black/8 dark:border-white/10 space-y-1.5 text-xs">
+                <div class="flex justify-between opacity-70"><span>Subtotal</span><span class="font-mono">${formatMoney(subtotal)}</span></div>
+                ${discount > 0 ? `<div class="flex justify-between text-emerald-600 dark:text-emerald-400"><span>Promo (${state.promoCode})</span><span class="font-mono">-${formatMoney(discount)}</span></div>` : ''}
+                <div class="flex justify-between opacity-70"><span>Shipping</span><span class="font-mono">${shipping === 0 ? 'FREE' : formatMoney(shipping)}</span></div>
+                <div class="flex justify-between opacity-70"><span>Tax (8%)</span><span class="font-mono">${formatMoney(tax)}</span></div>
+              </div>
+            </details>
+
+            <button type="submit" class="w-full py-3.5 rounded-full bg-vermilion text-white text-xs font-semibold hover:opacity-95 active:scale-95 transition-all shadow-lg shadow-vermilion/25">
+              Complete Order &bull; ${formatMoney(total)}
+            </button>
+          </form>
+        `;
+        return;
+      }
+
+      // STEP 3: CONFIRMATION
+      const order = state.checkout.lastOrder;
+      body.innerHTML = `
+        <div class="text-center py-4 space-y-5">
+          <div class="w-16 h-16 mx-auto rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-3xl animate-pop">✓</div>
+          <div>
+            <p class="font-mono text-xs text-vermilion font-bold uppercase tracking-wider">Order Confirmed</p>
+            <h3 class="text-2xl font-extrabold mt-1">Thank you, ${order.customerName}!</h3>
+            <p class="text-xs text-obsidian/65 dark:text-white/65 mt-1">Order <strong class="font-mono">${order.orderId}</strong> &bull; Est. Delivery: <strong>${order.eta}</strong></p>
+          </div>
+
+          <div class="text-left p-4 rounded-2xl bg-offwhite dark:bg-darkbg border border-black/8 dark:border-white/10 space-y-2 text-xs">
+            <p class="font-bold uppercase font-mono text-[10px] opacity-60">Items Ordered</p>
+            ${order.items.map(i => `
+              <div class="flex justify-between">
+                <span class="truncate pr-3">${i.qty}× ${i.name}</span>
+                <span class="font-mono font-semibold">${formatMoney(i.priceUSD * i.qty)}</span>
+              </div>
+            `).join('')}
+            <div class="flex justify-between font-bold text-sm pt-2 border-t border-black/10 dark:border-white/10">
+              <span>Total Paid</span>
+              <span class="font-mono">${formatMoney(order.totalUSD)}</span>
+            </div>
+          </div>
+
+          <button onclick="closeCheckout()" class="w-full py-3.5 rounded-full bg-obsidian dark:bg-white text-white dark:text-obsidian text-xs font-semibold hover:opacity-90">
+            Continue Shopping
+          </button>
+        </div>
+      `;
+    }
+
+    function submitShippingStep(e) {
+      e.preventDefault();
+      state.checkout.form = {
+        name: document.getElementById('chk-name').value.trim(),
+        email: document.getElementById('chk-email').value.trim(),
+        address: document.getElementById('chk-address').value.trim(),
+        city: document.getElementById('chk-city').value.trim()
+      };
+      state.checkout.step = 2;
+      renderCheckout();
+    }
+
+    function submitPaymentStep(e) {
+      e.preventDefault();
+      const { total } = getCartTotals();
+      const randId = Math.floor(1000 + Math.random() * 9000);
+      const etaDate = new Date();
+      etaDate.setDate(etaDate.getDate() + (state.checkout.shippingMethod === 'express' ? 2 : 4));
+
+      state.checkout.lastOrder = {
+        orderId: `#KV-2026-${randId}`,
+        customerName: state.checkout.form.name.split(' ')[0] || 'Friend',
+        eta: etaDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        items: [...state.cart],
+        totalUSD: total
+      };
+
+      state.cart = [];
+      state.promoCode = null;
+      persistState();
+      renderCart();
+
+      state.checkout.step = 3;
+      renderCheckout();
+      showToast(`Order #KV-2026-${randId} confirmed!`);
+    }
+
+    function handleNewsletter(e) {
+      e.preventDefault();
+      document.getElementById('newsletter-email').value = '';
+      showToast('Subscribed to KOVA Dispatch!');
+    }
+
+    // =========================================================================
+    // 10. SEARCH BINDING, '/' SHORTCUT & INITIALIZATION
+    // =========================================================================
+    function bindSearchInput(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', e => {
+        state.search = e.target.value;
+        // Keep both desktop & mobile inputs in sync
+        const other = id === 'desktop-search' ? 'mobile-search' : 'desktop-search';
+        const otherEl = document.getElementById(other);
+        if (otherEl && otherEl.value !== state.search) otherEl.value = state.search;
+        renderCatalog();
+      });
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        const desk = document.getElementById('desktop-search');
+        if (desk) desk.focus();
+      }
+      if (e.key === 'Escape') {
+        closeQuickView();
+        closeWishlist();
+        closeCart();
+        closeCheckout();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      bindSearchInput('desktop-search');
+      bindSearchInput('mobile-search');
+      renderCategoryBento();
+      renderCatalogCategoryPills();
+      syncCurrencyUI();
+      startFlashTimer();
+    });
   </script>
 </body>
 </html>
+```
