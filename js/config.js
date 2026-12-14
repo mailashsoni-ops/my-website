@@ -140,4 +140,4 @@ const runtimeEnv = typeof globalThis !== 'undefined' ? globalThis.__KOVA_ENV__ :
 // Paste your Supabase Project URL and anon (public) key below, or define window.__KOVA_ENV__ before loading scripts.
 // NEVER commit service_role, database passwords, or payment gateway secret keys here.
 export const SUPABASE_URL = 'https://hnzxexkokgzyjioxevor.supabase.co';
-export const SUPABASE_ANON_KEY = 'sb_publishable_WM7lFtjB0Glre71UVZCQ-A_PMQzqFGH';
+export const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhuenhleGtva2d6eWxqb3hldm9yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNzY1MzMsImV4cCI6MjExMjY1MjUzM30.eWNzho7EoaA3_veC4D_wfdg2qMvXMIRtO9TEJvnm77Y';
