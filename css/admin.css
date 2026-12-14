@@ -1,0 +1,151 @@
+/* ==========================================================================
+   KOVA Admin Panel Styles
+   Reuses storefront design tokens from css/styles.css while providing
+   responsive admin tables, status pills, toggle switches, and spinners.
+   ========================================================================== */
+
+.admin-shell {
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* Reusable inline spinner for buttons & loading states ([C7]) */
+@keyframes kovaSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.admin-spinner {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 9999px;
+  animation: kovaSpin 0.65s linear infinite;
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-spinner {
+    animation: none;
+    border-right-color: currentColor;
+    opacity: 0.7;
+  }
+}
+
+/* Admin table density & sticky headers */
+.admin-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.8125rem;
+}
+
+.admin-table th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  color: rgba(17, 17, 17, 0.55);
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.dark .admin-table th {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.admin-table td {
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-table tbody tr.admin-row:hover {
+  background-color: rgba(17, 17, 17, 0.025);
+}
+
+.dark .admin-table tbody tr.admin-row:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+/* Expandable order details drawer row */
+.admin-order-detail-row td {
+  background-color: rgba(17, 17, 17, 0.02);
+  padding: 1rem 1.25rem;
+}
+
+.dark .admin-order-detail-row td {
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+/* Accessible toggle switch */
+.admin-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 2.35rem;
+  height: 1.35rem;
+  border-radius: 9999px;
+  background-color: rgba(17, 17, 17, 0.18);
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.dark .admin-switch {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.admin-switch[aria-checked="true"] {
+  background-color: var(--accent);
+}
+
+.admin-switch[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-switch-thumb {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  transform: translateX(0.18rem);
+  transition: transform 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.admin-switch[aria-checked="true"] .admin-switch-thumb {
+  transform: translateX(1.16rem);
+}
+
+/* Subtle dropzone styling for image upload */
+.admin-upload-zone {
+  border: 1.5px dashed rgba(17, 17, 17, 0.2);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.dark .admin-upload-zone {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.admin-upload-zone:hover,
+.admin-upload-zone.is-dragover {
+  border-color: var(--accent);
+  background-color: rgba(255, 77, 28, 0.04);
+}
