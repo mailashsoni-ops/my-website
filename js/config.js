@@ -8,7 +8,7 @@
 const runtimeEnv = typeof globalThis !== 'undefined' ? globalThis.__KOVA_ENV__ : null;
 
 export const CONFIG_DEFAULTS = {
-  SUPABASE_URL: 'hnzxexkokgzyljoxevor.supabase.co/rest/v1/',
+  SUPABASE_URL: 'https://hnzxexkokgzyljoxevor.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_WM7lFtjB0Glre71UVZCQ-A_PMQzqFGH',
   SUPPORT_EMAIL: 'support@kova.store',
   SITE_URL: '',
