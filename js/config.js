@@ -287,8 +287,8 @@ export const IS_PRODUCTION_MISCONFIGURED = Boolean(
   IS_PRODUCTION_ENV &&
     (!SUPABASE_URL ||
       !SUPABASE_ANON_KEY ||
-      SUPABASE_URL.startsWith('REPLACE_ME') ||
-      SUPABASE_ANON_KEY.startsWith('REPLACE_ME'))
+      SUPABASE_URL.startsWith('https://hnzxexkokgzyljoxevor.supabase.co') ||
+      SUPABASE_ANON_KEY.startsWith('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhuenhleGtva2d6eWxqb3hldm9yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNzY1MzMsImV4cCI6MjExMjY1MjUzM30.eWNzho7EoaA3_veC4D_wfdg2qMvXMIRtO9TEJvnm77Y'))
 );
 
 // Optional bot-protection & Edge checkout settings (configured via window.__KOVA_ENV__)
